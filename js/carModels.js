@@ -1,5 +1,5 @@
 // =========================================================
-// KRUIZLY HOST CAR — CUSTOM LUXURY DROPDOWN WIDGET
+// Kruzly HOST CAR — CUSTOM LUXURY DROPDOWN WIDGET
 // Zero Native Windows Selects | 100% Dark Glass UI
 // =========================================================
 

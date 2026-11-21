@@ -98,10 +98,10 @@ try {
             WHEN LOWER(TRIM(`owner_name`)) IN ('tai phad', 'tai tushar phad') THEN 'tusharphad1995@gmail.com'
             WHEN LOWER(TRIM(`owner_name`)) = 'saif feroz shaikh' THEN 'ferozshaikh93240@gmail.com'
             WHEN LOWER(TRIM(`owner_name`)) = 'omkar tapshale' THEN 'otapshale@gmail.com'
-            WHEN LOWER(TRIM(`owner_name`)) = 'anil vishwakarma' THEN 'anil.vishwakarma@partner.kruizly.com'
-            WHEN LOWER(TRIM(`owner_name`)) = 'anil kumar gupta' THEN 'anil.gupta@partner.kruizly.com'
-            WHEN LOWER(TRIM(`owner_name`)) IN ('viran gupta', 'viren gupta') THEN 'viran.gupta@partner.kruizly.com'
-            WHEN LOWER(TRIM(`owner_name`)) = 'kruizly fleet host' THEN 'host@kruizly.com'
+            WHEN LOWER(TRIM(`owner_name`)) = 'anil vishwakarma' THEN 'anil.vishwakarma@partner.Kruzly.com'
+            WHEN LOWER(TRIM(`owner_name`)) = 'anil kumar gupta' THEN 'anil.gupta@partner.Kruzly.com'
+            WHEN LOWER(TRIM(`owner_name`)) IN ('viran gupta', 'viren gupta') THEN 'viran.gupta@partner.Kruzly.com'
+            WHEN LOWER(TRIM(`owner_name`)) = 'Kruzly fleet host' THEN 'host@Kruzly.com'
             ELSE COALESCE(`owner_email`, '')
           END,
           `owner_phone` = CASE 
@@ -115,7 +115,7 @@ try {
             WHEN LOWER(TRIM(`owner_name`)) = 'anil vishwakarma' THEN '9819863286'
             WHEN LOWER(TRIM(`owner_name`)) = 'anil kumar gupta' THEN '9820019727'
             WHEN LOWER(TRIM(`owner_name`)) IN ('viran gupta', 'viren gupta') THEN '9820585577'
-            WHEN LOWER(TRIM(`owner_name`)) = 'kruizly fleet host' THEN '+91 93240 21200'
+            WHEN LOWER(TRIM(`owner_name`)) = 'Kruzly fleet host' THEN '+91 93240 21200'
             ELSE COALESCE(`owner_phone`, '')
           END
         WHERE `owner_name` IS NOT NULL AND `owner_name` != ''
@@ -132,9 +132,9 @@ try {
           ('host_tai_phad', 'Tai Phad', 'tusharphad1995@gmail.com', '9136431378', 'host', NOW(), NOW()),
           ('host_saif_feroz_shaikh', 'Saif Feroz Shaikh', 'ferozshaikh93240@gmail.com', '9324021200', 'host', NOW(), NOW()),
           ('host_omkar_tapshale', 'Omkar Tapshale', 'otapshale@gmail.com', '8898948642', 'host', NOW(), NOW()),
-          ('host_anil_vishwakarma', 'Anil Vishwakarma', 'anil.vishwakarma@partner.kruizly.com', '9819863286', 'host', NOW(), NOW()),
-          ('host_anil_gupta', 'Anil Kumar Gupta', 'anil.gupta@partner.kruizly.com', '9820019727', 'host', NOW(), NOW()),
-          ('host_viran_gupta', 'Viran Gupta', 'viran.gupta@partner.kruizly.com', '9820585577', 'host', NOW(), NOW())
+          ('host_anil_vishwakarma', 'Anil Vishwakarma', 'anil.vishwakarma@partner.Kruzly.com', '9819863286', 'host', NOW(), NOW()),
+          ('host_anil_gupta', 'Anil Kumar Gupta', 'anil.gupta@partner.Kruzly.com', '9820019727', 'host', NOW(), NOW()),
+          ('host_viran_gupta', 'Viran Gupta', 'viran.gupta@partner.Kruzly.com', '9820585577', 'host', NOW(), NOW())
         ON DUPLICATE KEY UPDATE
           `name` = VALUES(`name`),
           `phone` = COALESCE(NULLIF(VALUES(`phone`), ''), `phone`),
@@ -153,9 +153,9 @@ try {
           ('Tai Phad', '9136431378', 'tusharphad1995@gmail.com', 'active_partner', 'high', 'fleet_partner', 'Navi Mumbai', 'Tata Punch', 2026, 'Active host fleet partner', NOW()),
           ('Saif Feroz Shaikh', '9324021200', 'ferozshaikh93240@gmail.com', 'active_partner', 'high', 'fleet_partner', 'Navi Mumbai', 'Mahindra Thar', 2025, 'Active host fleet partner', NOW()),
           ('Omkar Tapshale', '8898948642', 'otapshale@gmail.com', 'active_partner', 'high', 'fleet_partner', 'Navi Mumbai', 'Hyundai Creta', 2024, 'Active host fleet partner', NOW()),
-          ('Anil Vishwakarma', '9819863286', 'anil.vishwakarma@partner.kruizly.com', 'active_partner', 'high', 'fleet_partner', 'Navi Mumbai', 'Maruti Suzuki Ertiga', 2024, 'Active host fleet partner', NOW()),
-          ('Anil Kumar Gupta', '9820019727', 'anil.gupta@partner.kruizly.com', 'active_partner', 'high', 'fleet_partner', 'Navi Mumbai', 'Maruti Suzuki Swift', 2024, 'Active host fleet partner', NOW()),
-          ('Viran Gupta', '9820585577', 'viran.gupta@partner.kruizly.com', 'active_partner', 'high', 'fleet_partner', 'Navi Mumbai', 'Maruti Suzuki Ertiga', 2024, 'Active host fleet partner', NOW())
+          ('Anil Vishwakarma', '9819863286', 'anil.vishwakarma@partner.Kruzly.com', 'active_partner', 'high', 'fleet_partner', 'Navi Mumbai', 'Maruti Suzuki Ertiga', 2024, 'Active host fleet partner', NOW()),
+          ('Anil Kumar Gupta', '9820019727', 'anil.gupta@partner.Kruzly.com', 'active_partner', 'high', 'fleet_partner', 'Navi Mumbai', 'Maruti Suzuki Swift', 2024, 'Active host fleet partner', NOW()),
+          ('Viran Gupta', '9820585577', 'viran.gupta@partner.Kruzly.com', 'active_partner', 'high', 'fleet_partner', 'Navi Mumbai', 'Maruti Suzuki Ertiga', 2024, 'Active host fleet partner', NOW())
         ON DUPLICATE KEY UPDATE
           `phone` = VALUES(`phone`),
           `email` = VALUES(`email`),
@@ -190,7 +190,7 @@ try {
           COALESCE(NULLIF(v.car_id, ''), CONCAT('CRP-', LPAD(v.id, 3, '0'))) AS `car_id`,
           u.id AS `user_id`,
           COALESCE(u.firebase_uid, CONCAT('host_', REPLACE(LOWER(v.owner_name), ' ', '_'))) AS `firebase_uid`,
-          COALESCE(NULLIF(v.owner_name, ''), 'Kruizly Fleet Host') AS `user_name`,
+          COALESCE(NULLIF(v.owner_name, ''), 'Kruzly Fleet Host') AS `user_name`,
           COALESCE(NULLIF(v.owner_phone, ''), u.phone, '') AS `user_phone`,
           COALESCE(NULLIF(v.owner_email, ''), u.email, '') AS `user_email`,
           v.brand,
@@ -219,7 +219,7 @@ try {
           OR LOWER(TRIM(u.name)) = LOWER(TRIM(v.owner_name))
         )
         WHERE LOWER(TRIM(v.acquisition_type)) IN ('partner', 'host', 'hosted')
-           OR (v.owner_name IS NOT NULL AND v.owner_name != '' AND v.owner_name NOT IN ('Fleet Catalog', 'KRUIZLY'))
+           OR (v.owner_name IS NOT NULL AND v.owner_name != '' AND v.owner_name NOT IN ('Fleet Catalog', 'Kruzly'))
         ON DUPLICATE KEY UPDATE 
           `user_name` = VALUES(`user_name`),
           `user_phone` = COALESCE(NULLIF(VALUES(`user_phone`), ''), `user_phone`),

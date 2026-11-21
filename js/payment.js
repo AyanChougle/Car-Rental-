@@ -1,5 +1,5 @@
 // ============================================================
-// KRUIZLY - PAYMENT / CHECKOUT
+// Kruzly - PAYMENT / CHECKOUT
 // Direct PHP + MySQL Backend
 // ============================================================
 //
@@ -17,7 +17,7 @@
 // ============================================================
 
 import { checkAuth, getCurrentUser } from "./auth.js?v=20260917-v1";
-import { api } from "./kruizly-api.js?v=20261001-v2";
+import { api } from "./Kruzly-api.js?v=20261001-v2";
 
 import { PAYMENT_CONFIG } from "./payment-config.js";
 import { formatBookingNumber } from "./booking-reference.js";
@@ -44,7 +44,7 @@ import { recordCouponUsage } from "./coupon-service.js";
 
 const MEDIA_API_URL =
   window.MEDIA_API_URL ||
-  (window.__KRUIZLY_API_URL__ ? window.__KRUIZLY_API_URL__.replace(/\/api$/, '') : window.location.origin);
+  (window.__Kruzly_API_URL__ ? window.__Kruzly_API_URL__.replace(/\/api$/, '') : window.location.origin);
 
 
 // ============================================================
@@ -239,7 +239,7 @@ const bookingId =
   urlParams.get("id") ||
   (function () {
     try {
-      const p = JSON.parse(sessionStorage.getItem("kruizly_pending_booking") || "null");
+      const p = JSON.parse(sessionStorage.getItem("Kruzly_pending_booking") || "null");
       return p?.bookingId || p?.bookingNumber || null;
     } catch (_) {
       return null;
@@ -322,14 +322,14 @@ function buildUpiUri(
 
   const payeeName =
     PAYMENT_CONFIG?.upi?.payeeName ||
-    "KRUIZLY";
+    "Kruzly";
 
   const safeAmount =
     Number(amount || 0)
       .toFixed(2);
 
   const transactionNote =
-    `KRUIZLY Booking ${String(
+    `Kruzly Booking ${String(
       formatBookingNumber(currentBookingId)
     )}`;
 
@@ -512,9 +512,9 @@ function initialisePaymentTabs() {
 
 function openUPIApp(appOrUri) {
   const upiId = PAYMENT_CONFIG?.upi?.id || "svcmerc00314092@svcbank";
-  const payeeName = PAYMENT_CONFIG?.upi?.payeeName || "KRUIZLY";
+  const payeeName = PAYMENT_CONFIG?.upi?.payeeName || "Kruzly";
   const safeAmount = Number(currentPaymentAmount || 0).toFixed(2);
-  const transactionNote = `KRUIZLY Booking ${String(formatBookingNumber(bookingId))}`;
+  const transactionNote = `Kruzly Booking ${String(formatBookingNumber(bookingId))}`;
 
   const query = `pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${safeAmount}&cu=INR&tn=${encodeURIComponent(transactionNote)}`;
 
@@ -578,12 +578,12 @@ function initialiseUPIButtons(upiUri) {
 // WIRE COPY BUTTON & FLOATING TOAST
 // ============================================================
 
-function showKruizlyToast(message) {
-  const existing = document.querySelector(".kruizly-toast");
+function showKruzlyToast(message) {
+  const existing = document.querySelector(".Kruzly-toast");
   if (existing) existing.remove();
 
   const toast = document.createElement("div");
-  toast.className = "kruizly-toast";
+  toast.className = "Kruzly-toast";
   toast.innerHTML = `
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4fd7ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
     <span>${message}</span>
@@ -636,7 +636,7 @@ function wireCopyButton() {
       <span>Copied!</span>
     `;
 
-    showKruizlyToast(`UPI ID "${textToCopy}" copied!`);
+    showKruzlyToast(`UPI ID "${textToCopy}" copied!`);
 
     setTimeout(() => {
       copyBtn.classList.remove("copied");
@@ -1602,7 +1602,7 @@ async function submitPayment(
     });
 
     try {
-      sessionStorage.removeItem("kruizly_pending_booking");
+      sessionStorage.removeItem("Kruzly_pending_booking");
     } catch (_) {}
 
     console.log(
@@ -1703,7 +1703,7 @@ async function submitPayment(
       TypeError
     ) {
       message =
-        "Unable to connect to the KRUIZLY payment server. Please check your internet connection and try again.";
+        "Unable to connect to the Kruzly payment server. Please check your internet connection and try again.";
     }
 
 
@@ -1790,7 +1790,7 @@ async function startPaymentPage() {
   );
 
   console.log(
-    "KRUIZLY PAYMENT PAGE STARTING"
+    "Kruzly PAYMENT PAGE STARTING"
   );
 
   console.log(
@@ -1848,7 +1848,7 @@ async function startPaymentPage() {
     // ── Fast-path: show cached data immediately while API loads ──────────
     // This prevents the "Loading booking..." flicker for returning users.
     try {
-      const rawPending = sessionStorage.getItem("kruizly_pending_booking");
+      const rawPending = sessionStorage.getItem("Kruzly_pending_booking");
       if (rawPending) {
         const parsed = JSON.parse(rawPending);
         if (parsed && String(parsed.bookingId || parsed.bookingNumber) === String(bookingId)) {
@@ -1863,7 +1863,7 @@ async function startPaymentPage() {
       if (bRes?.booking) {
         booking = bRes.booking; // real backend data always wins
         // Refresh the cache with the authoritative server data
-        try { sessionStorage.setItem("kruizly_pending_booking", JSON.stringify(booking)); } catch (_) {}
+        try { sessionStorage.setItem("Kruzly_pending_booking", JSON.stringify(booking)); } catch (_) {}
       }
     } catch (error) {
       console.warn("Backend booking fetch failed, falling back to cache:", error.message);
@@ -1945,7 +1945,7 @@ async function startPaymentPage() {
     initialisePaymentForm(booking, user);
 
     console.log("========================================");
-    console.log("KRUIZLY PAYMENT PAGE READY");
+    console.log("Kruzly PAYMENT PAGE READY");
     console.log("========================================");
   }
 

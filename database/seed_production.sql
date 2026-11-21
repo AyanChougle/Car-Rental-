@@ -1,5 +1,5 @@
 ﻿-- ============================================================
--- KRUIZLY PRODUCTION SEED DATA
+-- Kruzly PRODUCTION SEED DATA
 -- ============================================================
 
 SET NAMES utf8mb4;
@@ -53,8 +53,8 @@ ON DUPLICATE KEY UPDATE
 -- 2. COUPONS
 INSERT INTO `coupons` (`code`, `discount_type`, `discount_value`, `min_order`, `label`, `description`, `active`, `status`) VALUES
 ('FIRST500', 'flat', 500.00, 0.00, '₹500 Flat Off', 'Enjoy ₹500 off on your first booking', 1, 'active'),
-('KRUIZLY10', 'percentage', 10.00, 0.00, '10% Off Rental', 'Get 10% off on your ride', 1, 'active'),
-('KRUIZLY20', 'percentage', 20.00, 0.00, '20% Off Rental', 'Special 20% discount on long trips', 1, 'active'),
+('Kruzly10', 'percentage', 10.00, 0.00, '10% Off Rental', 'Get 10% off on your ride', 1, 'active'),
+('Kruzly20', 'percentage', 20.00, 0.00, '20% Off Rental', 'Special 20% discount on long trips', 1, 'active'),
 ('WELCOME100', 'flat', 100.00, 0.00, '₹100 Welcome Discount', 'Instant ₹100 discount on your booking', 1, 'active')
 ON DUPLICATE KEY UPDATE
   `discount_type` = VALUES(`discount_type`),
@@ -63,8 +63,8 @@ ON DUPLICATE KEY UPDATE
 
 -- 3. DEFAULT SETTINGS
 INSERT INTO `settings` (`key`, `value`) VALUES
-('company_name', 'KRUIZLY Car Rentals'),
-('company_email', 'support@kruizly.com'),
+('company_name', 'Kruzly Car Rentals'),
+('company_email', 'support@Kruzly.com'),
 ('company_phone', '+91 91671 64547'),
 ('company_address', 'Gavson Business Park, Ghansoli, Navi Mumbai, Maharashtra 400701'),
 ('currency', 'INR')

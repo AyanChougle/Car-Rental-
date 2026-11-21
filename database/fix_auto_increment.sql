@@ -1,5 +1,5 @@
 ﻿-- ============================================================
--- KRUIZLY MYSQL AUTO_INCREMENT FIX
+-- Kruzly MYSQL AUTO_INCREMENT FIX
 -- Run this in phpMyAdmin if any table lacks AUTO_INCREMENT
 -- ============================================================
 

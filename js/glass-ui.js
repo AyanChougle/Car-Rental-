@@ -39,18 +39,18 @@
       const name = nameInput?.value?.trim() || '';
       const subject = subjectSelect?.value || 'General Inquiry';
       if (name) {
-        msg = `Hi KRUIZLY, I'm ${name}. I'm reaching out regarding *${subject}*.`;
+        msg = `Hi Kruzly, I'm ${name}. I'm reaching out regarding *${subject}*.`;
       } else {
-        msg = `Hi KRUIZLY, I would like to get in touch with your team regarding a reservation / inquiry.`;
+        msg = `Hi Kruzly, I would like to get in touch with your team regarding a reservation / inquiry.`;
       }
     } else if (path === 'partner.html') {
-      msg = `Hi KRUIZLY, I would like to host/list my car on your platform. Please share the partner onboarding details and revenue share info.`;
+      msg = `Hi Kruzly, I would like to host/list my car on your platform. Please share the partner onboarding details and revenue share info.`;
     } else if (path === 'fleet.html' || path === 'vehicle.html') {
       const vehicle = params.get('vehicle') || params.get('car') || params.get('model');
       if (vehicle) {
-        msg = `Hi KRUIZLY, I'm interested in booking the *${vehicle}*. Is it available for my dates?`;
+        msg = `Hi Kruzly, I'm interested in booking the *${vehicle}*. Is it available for my dates?`;
       } else {
-        msg = `Hi KRUIZLY, I'm browsing your fleet and would like to check self-drive car availability and rates.`;
+        msg = `Hi Kruzly, I'm browsing your fleet and would like to check self-drive car availability and rates.`;
       }
     } else if (path === 'booking.html') {
       const carName = document.getElementById('vehicleTitle')?.textContent?.trim() ||
@@ -60,23 +60,23 @@
                       'a self-drive car';
       const pickupDate = document.getElementById('pickupDate')?.value || '';
       if (pickupDate) {
-        msg = `Hi KRUIZLY, I need assistance with my booking for the *${carName}* (Pickup: ${pickupDate}).`;
+        msg = `Hi Kruzly, I need assistance with my booking for the *${carName}* (Pickup: ${pickupDate}).`;
       } else {
-        msg = `Hi KRUIZLY, I need assistance with booking the *${carName}*.`;
+        msg = `Hi Kruzly, I need assistance with booking the *${carName}*.`;
       }
     } else if (path === 'payment.html') {
-      const ref = params.get('ref') || params.get('bookingId') || sessionStorage.getItem('kruizly_last_booking_ref') || '';
+      const ref = params.get('ref') || params.get('bookingId') || sessionStorage.getItem('Kruzly_last_booking_ref') || '';
       if (ref) {
-        msg = `Hi KRUIZLY, I have a query regarding payment & verification for Booking ID: *${ref}*.`;
+        msg = `Hi Kruzly, I have a query regarding payment & verification for Booking ID: *${ref}*.`;
       } else {
-        msg = `Hi KRUIZLY, I need help with UPI payment & verification for my reservation.`;
+        msg = `Hi Kruzly, I need help with UPI payment & verification for my reservation.`;
       }
     } else if (path === 'profile.html' || path === 'bookings.html') {
-      msg = `Hi KRUIZLY, I need support regarding my account / booking status.`;
+      msg = `Hi Kruzly, I need support regarding my account / booking status.`;
     } else if (path === 'about.html') {
-      msg = `Hi KRUIZLY, I was exploring your About page and would like to learn more about your self-drive fleet and doorstep delivery.`;
+      msg = `Hi Kruzly, I was exploring your About page and would like to learn more about your self-drive fleet and doorstep delivery.`;
     } else {
-      msg = `Hi KRUIZLY, I would like to inquire about renting a luxury self-drive car in Mumbai / Maharashtra.`;
+      msg = `Hi Kruzly, I would like to inquire about renting a luxury self-drive car in Mumbai / Maharashtra.`;
     }
 
     return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
@@ -99,7 +99,7 @@
   });
 
   // Enhance selects helper (no-op: native selects are styled natively via glass CSS)
-  window.enhanceKruizlySelects = () => {};
+  window.enhanceKruzlySelects = () => {};
 
   // Global Password Visibility Toggle
   document.addEventListener('click', (e) => {

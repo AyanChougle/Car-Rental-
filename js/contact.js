@@ -4,7 +4,7 @@
 // configured, so it can no longer be the only delivery path). Also
 // prefills the form for links coming from fleet.html / vehicle.html
 // "Book Now" buttons (contact.html?subject=Booking%20Support&vehicle=Tata%20Nexon).
-import { api } from "./kruizly-api.js?v=20261001-v2";
+import { api } from "./Kruzly-api.js?v=20261001-v2";
 import "./nav-helper.js?v=20260928-v2";
 
 const form = document.getElementById("contact-form");
@@ -73,17 +73,17 @@ if (form && status) {
     } catch (_) {}
 
     // 2. Format and trigger direct Email (mailto)
-    const emailSubject = `[KRUIZLY Inquiry] ${subject} - ${name}`;
-    const emailBody = `Full Name: ${name}\nEmail Address: ${email}\nPhone Number: ${phone}\nInquiry Subject: ${subject}\n\nMessage:\n${message}\n\nSent via kruizly.com/contact.html`;
-    const mailtoLink = `mailto:support@kruizly.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+    const emailSubject = `[Kruzly Inquiry] ${subject} - ${name}`;
+    const emailBody = `Full Name: ${name}\nEmail Address: ${email}\nPhone Number: ${phone}\nInquiry Subject: ${subject}\n\nMessage:\n${message}\n\nSent via Kruzly.com/contact.html`;
+    const mailtoLink = `mailto:support@Kruzly.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
 
     // 3. Prepare WhatsApp fallback prefill
-    const waText = `Hi KRUIZLY, I would like to inquire about *${subject}*.\n\n*Name:* ${name}\n*Email:* ${email}\n*Phone:* ${phone}\n*Message:* ${message}`;
+    const waText = `Hi Kruzly, I would like to inquire about *${subject}*.\n\n*Name:* ${name}\n*Email:* ${email}\n*Phone:* ${phone}\n*Message:* ${message}`;
     const waLink = `https://wa.me/919167164547?text=${encodeURIComponent(waText)}`;
 
     // Show success status with quick WhatsApp fallback
     status.innerHTML = `
-      <span style="color: #4fd7ff; font-weight: 700;">✓ Opening your email client to send to support@kruizly.com...</span>
+      <span style="color: #4fd7ff; font-weight: 700;">✓ Opening your email client to send to support@Kruzly.com...</span>
       <div style="margin-top: 8px;">
         <a href="${waLink}" target="_blank" rel="noopener noreferrer" style="color: #25d366; font-size: 13px; font-weight: 700; text-decoration: underline;">
           Or click here to send via WhatsApp →

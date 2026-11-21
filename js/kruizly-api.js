@@ -1,7 +1,7 @@
 /**
- * js/kruizly-api.js
+ * js/Kruzly-api.js
  * 
- * Unified HTTP API client for KRUIZLY backend.
+ * Unified HTTP API client for Kruzly backend.
  * Maps clean REST paths to Hostinger PHP scripts, attaches Firebase Auth ID tokens,
  * and handles development / production environments smoothly.
  */
@@ -9,14 +9,16 @@
 import { auth } from "./firebase-init.js";
 
 // Determine API Base URL:
-// 1. window.__KRUIZLY_API_URL__ if explicitly defined
-// 2. localStorage.getItem("kruizly_api_url") if overridden
+// 1. window.__Kruzly_API_URL__ if explicitly defined
+// 2. localStorage.getItem("Kruzly_api_url") if overridden
 // 3. Same-origin /api
 export const API_BASE_URL = 
-  window.__KRUIZLY_API_URL__ || 
+  window.__Kruzly_API_URL__ || 
+  window.__kruizly_API_URL__ || 
+  localStorage.getItem("Kruzly_api_url") || 
   localStorage.getItem("kruizly_api_url") || 
   (typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" || window.location.hostname.includes("github.io"))
-    ? "https://kruizly.com/api"
+    ? "https://kruzly.com/api"
     : `${window.location.origin}/api`);
 
 /**
@@ -186,9 +188,9 @@ export function resolveEndpoint(endpoint, params = {}) {
 function syncTokenCookie(tok) {
   try {
     if (tok) {
-      document.cookie = `kruizly_token=${encodeURIComponent(tok)}; path=/; max-age=86400; SameSite=Lax`;
+      document.cookie = `Kruzly_token=${encodeURIComponent(tok)}; path=/; max-age=86400; SameSite=Lax`;
     } else {
-      document.cookie = `kruizly_token=; path=/; max-age=0; SameSite=Lax`;
+      document.cookie = `Kruzly_token=; path=/; max-age=0; SameSite=Lax`;
     }
   } catch (_) {}
 }
@@ -199,7 +201,7 @@ export async function getAuthToken(forceRefresh = false) {
     try {
       token = await auth.currentUser.getIdToken(forceRefresh);
       if (token) {
-        localStorage.setItem("kruizly_token", token);
+        localStorage.setItem("Kruzly_token", token);
         syncTokenCookie(token);
       }
     } catch (err) {
@@ -209,7 +211,7 @@ export async function getAuthToken(forceRefresh = false) {
 
   if (!token) {
     // Check if token was saved locally
-    token = localStorage.getItem("kruizly_token") || sessionStorage.getItem("kruizly_token") || "";
+    token = localStorage.getItem("Kruzly_token") || sessionStorage.getItem("Kruzly_token") || "";
     if (token) syncTokenCookie(token);
   }
 
@@ -224,7 +226,7 @@ export async function getAuthToken(forceRefresh = false) {
           try {
             const t = await user.getIdToken(forceRefresh);
             if (t) {
-              localStorage.setItem("kruizly_token", t);
+              localStorage.setItem("Kruzly_token", t);
               syncTokenCookie(t);
             }
             resolve(t || "");

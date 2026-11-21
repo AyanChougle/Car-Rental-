@@ -36,7 +36,7 @@ if (!$recipientEmail) {
 try {
     // 1. Generate / retrieve PDF
     $pdfPath = InvoicePdfService::getOrCreateInvoicePdf($booking['booking_id']);
-    $fileName = "KRUIZLY_Invoice_" . $booking['booking_number'] . ".pdf";
+    $fileName = "Kruzly_Invoice_" . $booking['booking_number'] . ".pdf";
 
     // 2. Format HTML email
     $customerName = htmlspecialchars($booking['user_name'] ?: 'Valued Customer');
@@ -49,23 +49,23 @@ try {
 <head><meta charset="utf-8"></head>
 <body style="font-family:Arial,sans-serif;line-height:1.6;color:#222;background:#f9f9f9;padding:20px;">
   <div style="max-width:600px;margin:auto;background:#fff;border-radius:12px;padding:30px;border:1px solid #e0e0e0;">
-    <h2 style="color:#0071e3;margin-top:0;">KRUIZLY Car Rentals</h2>
+    <h2 style="color:#0071e3;margin-top:0;">Kruzly Car Rentals</h2>
     <p>Dear <strong>{$customerName}</strong>,</p>
-    <p>Thank you for choosing KRUIZLY! Your rental reservation <strong>#{$booking['booking_number']}</strong> has been confirmed.</p>
+    <p>Thank you for choosing Kruzly! Your rental reservation <strong>#{$booking['booking_number']}</strong> has been confirmed.</p>
     <div style="background:#f4f7fb;padding:16px;border-radius:8px;margin:20px 0;">
       <p style="margin:4px 0;"><strong>Vehicle:</strong> {$vehicleName} ({$booking['vehicle_reg']})</p>
       <p style="margin:4px 0;"><strong>Total Amount:</strong> ₹{$totalAmount}</p>
       <p style="margin:4px 0;"><strong>Status:</strong> Confirmed &amp; Verified</p>
     </div>
     <p>Please find attached your official Tax Invoice and Rental Receipt (PDF).</p>
-    <p style="font-size:12px;color:#777;margin-top:30px;">For any questions, reach out to support@kruizly.com or call +91 91671 64547.</p>
+    <p style="font-size:12px;color:#777;margin-top:30px;">For any questions, reach out to support@Kruzly.com or call +91 91671 64547.</p>
   </div>
 </body>
 </html>
 HTML;
 
     // 3. Send email with PDF attachment
-    $subject = "Tax Invoice & Booking Confirmation #" . $booking['booking_number'] . " — KRUIZLY";
+    $subject = "Tax Invoice & Booking Confirmation #" . $booking['booking_number'] . " — Kruzly";
     $sent = MailService::sendMail($recipientEmail, $subject, $htmlBody, $pdfPath, $fileName);
 
     if ($sent) {

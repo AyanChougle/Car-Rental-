@@ -17,18 +17,18 @@ require_once __DIR__ . '/../api/config/config.php';
 require_once __DIR__ . '/../api/config/database.php';
 
 header('Content-Type: text/plain; charset=utf-8');
-echo "=== KRUIZLY CONSOLIDATED CARRENTPE MIGRATION TOOL ===\n";
+echo "=== Kruzly CONSOLIDATED CARRENTPE MIGRATION TOOL ===\n";
 
 try {
     $pdo = Database::getConnection();
     echo "1. Checking MySQL Connection... OK (Database: " . DB_NAME . ")\n";
 
-    $migrationFile = __DIR__ . '/Kruizly_Consolidated_CarRentPe_Migration.sql';
+    $migrationFile = __DIR__ . '/Kruzly_Consolidated_CarRentPe_Migration.sql';
     if (!file_exists($migrationFile)) {
         throw new Exception("Migration file not found: $migrationFile");
     }
 
-    echo "2. Applying database/Kruizly_Consolidated_CarRentPe_Migration.sql (" . round(filesize($migrationFile) / 1024, 1) . " KB)...\n";
+    echo "2. Applying database/Kruzly_Consolidated_CarRentPe_Migration.sql (" . round(filesize($migrationFile) / 1024, 1) . " KB)...\n";
     $sql = file_get_contents($migrationFile);
 
     // Disable foreign key checks for clean migration

@@ -1,5 +1,5 @@
 -- ============================================================================
--- KRUIZLY Migration 003: Unified Financial, Fleet, Hub & Reporting Engines
+-- Kruzly Migration 003: Unified Financial, Fleet, Hub & Reporting Engines
 -- Backward-compatible, additive-only migration (preserves all production data).
 -- Portable across BOTH Oracle MySQL 8.0+ and MariaDB 10.0+ (phpMyAdmin & CLI).
 -- Uses INFORMATION_SCHEMA + PREPARE/EXECUTE (no DELIMITER/PROCEDURE required).

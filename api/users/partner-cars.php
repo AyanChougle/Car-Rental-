@@ -24,7 +24,7 @@ if ($method === 'GET') {
     $uid = trim((string)($user['firebase_uid'] ?? ''));
     $email = strtolower(trim((string)($user['email'] ?? '')));
     $dbId = (int)($user['id'] ?? 0);
-    $systemEmails = ['carrentpedatabase@gmail.com', 'admin@kruizly.com', 'currentpedatabase@gmail.com', 'ayan@kruizly.com', 'host@kruizly.com'];
+    $systemEmails = ['carrentpedatabase@gmail.com', 'admin@Kruzly.com', 'currentpedatabase@gmail.com', 'ayan@Kruzly.com', 'host@Kruzly.com'];
     $isSystemEmail = ($email !== '' && in_array($email, $systemEmails, true));
 
     $rows = [];
@@ -37,7 +37,7 @@ if ($method === 'GET') {
         $queryConditions = [];
         $queryParams = [];
 
-        if (!empty($uid) && !str_starts_with($uid, 'host_') && !str_starts_with($uid, 'legacy_') && $uid !== 'kruizly_fleet_host') {
+        if (!empty($uid) && !str_starts_with($uid, 'host_') && !str_starts_with($uid, 'legacy_') && $uid !== 'Kruzly_fleet_host') {
             $queryConditions[] = "firebase_uid = ?";
             $queryParams[] = $uid;
         }

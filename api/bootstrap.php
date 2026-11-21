@@ -1,6 +1,6 @@
 <?php
 /**
- * KRUIZLY API Bootstrap
+ * Kruzly API Bootstrap
  * Loads authentication, database, config, and CORS middleware.
  */
 

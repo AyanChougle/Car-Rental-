@@ -6,7 +6,7 @@
 
 import { auth } from "./firebase-init.js";
 import { checkAuth, getCurrentUser, logout } from "./auth.js?v=20260917-v1";
-import { api, API_BASE_URL } from "./kruizly-api.js?v=20261001-v2";
+import { api, API_BASE_URL } from "./Kruzly-api.js?v=20261001-v2";
 import "./nav-helper.js?v=20260928-v2";
 import { formatBookingNumber } from "./booking-reference.js";
 import {
@@ -40,8 +40,8 @@ async function getAuthToken(user = null) {
    CONFIG
    ============================================================ */
 
-const MEDIA_SERVER_URL = window.__KRUIZLY_API_URL__
-  ? window.__KRUIZLY_API_URL__.replace(/\/api$/, "")
+const MEDIA_SERVER_URL = window.__Kruzly_API_URL__
+  ? window.__Kruzly_API_URL__.replace(/\/api$/, "")
   : window.location.origin;
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -310,7 +310,7 @@ async function uploadDocumentToServer(user, file, category) {
     throw new Error("No file selected.");
   }
 
-  // Upload directly to Hostinger server storage via kruizly-api
+  // Upload directly to Hostinger server storage via Kruzly-api
   const formData = new FormData();
   formData.append("file", file);
   formData.append("category", category);
@@ -611,7 +611,7 @@ async function loadMyListings(userParam) {
         <div class="profile-listing-state empty" style="grid-column: 1 / -1; padding: 40px 20px; text-align: center; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px;">
           <span class="profile-listing-state__icon" aria-hidden="true" style="font-size: 28px; color: #4fd7ff; display: block; margin-bottom: 8px;">+</span>
           <h3 style="font-size: 1.2rem; color: #fff; margin-bottom: 6px;">No vehicle listings yet</h3>
-          <p style="color: var(--text-sub, #888); font-size: 13.5px; margin-bottom: 16px;">List your car to start earning guaranteed payouts with Kruizly.</p>
+          <p style="color: var(--text-sub, #888); font-size: 13.5px; margin-bottom: 16px;">List your car to start earning guaranteed payouts with Kruzly.</p>
           <a class="profile-action primary" href="partner.html" style="display: inline-block; padding: 10px 22px; border-radius: 8px; background: #06d6a0; color: #000; font-weight: 700; text-decoration: none;">List Your Car</a>
         </div>`;
       return;
@@ -759,7 +759,7 @@ async function loadMyListings(userParam) {
                 ✏️ Edit Listing Details
               </button>
               ` : `
-              <span style="font-size: 11px; color: #555; font-weight: 600;">Managed by Kruizly Admin</span>
+              <span style="font-size: 11px; color: #555; font-weight: 600;">Managed by Kruzly Admin</span>
               `}
             </div>
           </div>
@@ -2352,7 +2352,7 @@ async function initProfileAuth() {
   const user = getCurrentUser() || cached || {};
   currentUser = user;
   console.log(
-    "KRUIZLY auth state:",
+    "Kruzly auth state:",
     user ? { uid: user.id || user.uid, email: user.email } : "NOT LOGGED IN",
   );
 

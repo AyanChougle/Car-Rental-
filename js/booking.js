@@ -1,9 +1,9 @@
 // ============================================================
-// KRUIZLY — BOOKING PAGE
+// Kruzly — BOOKING PAGE
 // ============================================================
 
 import { checkAuth, getCurrentUser } from "./auth.js?v=20260917-v1";
-import { api } from "./kruizly-api.js?v=20261001-v2";
+import { api } from "./Kruzly-api.js?v=20261001-v2";
 import "./nav-helper.js?v=20260930-v7";
 import { generateNumericBookingId } from "./booking-reference.js";
 import {
@@ -188,8 +188,8 @@ async function initBooking(vehicle) {
     driverRate.textContent = "₹" + formatCurrency(vehicle.driverPrice || 2000);
   if (deposit)
     deposit.textContent = "₹" + formatCurrency(vehicle.securityDeposit);
-  const dbHubForVehicle = (Array.isArray(window.KRUIZLY_HUBS) && (vehicle.hubId || vehicle.hub_id))
-    ? window.KRUIZLY_HUBS.find((h) => String(h.id) === String(vehicle.hubId || vehicle.hub_id))
+  const dbHubForVehicle = (Array.isArray(window.Kruzly_HUBS) && (vehicle.hubId || vehicle.hub_id))
+    ? window.Kruzly_HUBS.find((h) => String(h.id) === String(vehicle.hubId || vehicle.hub_id))
     : null;
   const resolvedHubName = vehicle.hubName || dbHubForVehicle?.name || vehicle.hub || vehicle.location || "Assigned upon confirmation";
   if (location)
@@ -534,8 +534,8 @@ async function initBooking(vehicle) {
       try {
         sessionStorage.removeItem("crp_pickupDate");
         sessionStorage.removeItem("crp_dropDate");
-        sessionStorage.removeItem("kruizly_applied_coupon");
-        localStorage.removeItem("kruizly_temp_booking");
+        sessionStorage.removeItem("Kruzly_applied_coupon");
+        localStorage.removeItem("Kruzly_temp_booking");
       } catch (_) {}
 
       if (window.history && window.history.replaceState) {
@@ -732,8 +732,8 @@ async function initBooking(vehicle) {
 
       const resolvedBookingHubName =
         vehicle.hubName ||
-        (Array.isArray(window.KRUIZLY_HUBS) && (vehicle.hubId || vehicle.hub_id)
-          ? (window.KRUIZLY_HUBS.find((h) => String(h.id) === String(vehicle.hubId || vehicle.hub_id))?.name || "")
+        (Array.isArray(window.Kruzly_HUBS) && (vehicle.hubId || vehicle.hub_id)
+          ? (window.Kruzly_HUBS.find((h) => String(h.id) === String(vehicle.hubId || vehicle.hub_id))?.name || "")
           : "") ||
         vehicle.location ||
         "";
@@ -818,7 +818,7 @@ async function initBooking(vehicle) {
 
       // ── STEP 2: Cache in sessionStorage as a fast-path for payment page ──
       try {
-        sessionStorage.setItem("kruizly_pending_booking", JSON.stringify(bookingRecord));
+        sessionStorage.setItem("Kruzly_pending_booking", JSON.stringify(bookingRecord));
         sessionStorage.removeItem("crp_pickupDate");
         sessionStorage.removeItem("crp_dropDate");
       } catch (_) {}

@@ -1,15 +1,15 @@
 /**
- * KRUIZLY Hub Context
+ * Kruzly Hub Context
  * Shared Hub selector for Admin, Manager, Executive, Fleet and Payment surfaces.
  * Hub records are read from the live database API with fallback.
  */
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "kruizly_selected_hub_id";
-  const API = (window.__KRUIZLY_API_URL__ || localStorage.getItem("kruizly_api_url") ||
+  const STORAGE_KEY = "Kruzly_selected_hub_id";
+  const API = (window.__Kruzly_API_URL__ || localStorage.getItem("Kruzly_api_url") ||
     ((location.hostname === "localhost" || location.hostname === "127.0.0.1")
-      ? "https://kruizly.com/api" : location.origin + "/api")).replace(/\/$/, "");
+      ? "https://Kruzly.com/api" : location.origin + "/api")).replace(/\/$/, "");
 
   const DEFAULT_HUBS = [];
 
@@ -51,7 +51,7 @@
       hubs = [];
       hubLoadError = "Unable to connect to hub directory.";
     }
-    window.KRUIZLY_HUB_LOAD_ERROR = hubLoadError;
+    window.Kruzly_HUB_LOAD_ERROR = hubLoadError;
     return hubs;
   }
 
@@ -76,13 +76,13 @@
 
     const existing = document.querySelector(".hub-context-bar");
     if (existing) {
-      selector = existing.querySelector("#kruizlyHubContextSelect");
+      selector = existing.querySelector("#KruzlyHubContextSelect");
       return existing;
     }
 
     const bar = document.createElement("section");
     bar.className = "hub-context-bar";
-    bar.setAttribute("aria-label", "KRUIZLY Hub context");
+    bar.setAttribute("aria-label", "Kruzly Hub context");
     bar.innerHTML = `
       <div class="hub-context-bar__inner">
         <div class="hub-context-bar__identity">
@@ -98,14 +98,14 @@
           </div>
         </div>
         <div class="hub-context-bar__control">
-          <label for="kruizlyHubContextSelect" class="hub-context-bar__control-label">Select Hub</label>
+          <label for="KruzlyHubContextSelect" class="hub-context-bar__control-label">Select Hub</label>
           <div class="hub-context-select-wrap">
-            <select id="kruizlyHubContextSelect" class="hub-context-select" aria-label="Select Operating Hub">
+            <select id="KruzlyHubContextSelect" class="hub-context-select" aria-label="Select Operating Hub">
               <option value="">All Hubs</option>
             </select>
           </div>
         </div>
-        <div class="hub-context-bar__meta" id="kruizlyHubContextMeta">
+        <div class="hub-context-bar__meta" id="KruzlyHubContextMeta">
           <span class="hub-context-dot" aria-hidden="true"></span>
           <span class="hub-context-meta-text">All active Hubs</span>
         </div>
@@ -129,13 +129,13 @@
         document.body.insertBefore(bar, document.body.firstChild);
       }
     }
-    selector = bar.querySelector("#kruizlyHubContextSelect");
+    selector = bar.querySelector("#KruzlyHubContextSelect");
     return bar;
   }
 
   function render() {
     const bar = ensureBar();
-    selector = bar.querySelector("#kruizlyHubContextSelect");
+    selector = bar.querySelector("#KruzlyHubContextSelect");
     if (!selector) return;
 
     const mode = pageMode();
@@ -163,10 +163,10 @@
       setSelectedHubId("");
     }
     selector.value = value;
-    const globalSelect = document.getElementById("kruizly-hub-select");
+    const globalSelect = document.getElementById("Kruzly-hub-select");
     if (globalSelect) globalSelect.value = value;
 
-    const meta = document.getElementById("kruizlyHubContextMeta");
+    const meta = document.getElementById("KruzlyHubContextMeta");
     const hub = selectedHub();
     const metaLabel = hub
       ? `${hub.code || "HUB"} · ${hub.city || ""}${hub.state ? ", " + hub.state : ""}`
@@ -196,20 +196,20 @@
           meta.textContent = metaLabel;
         }
       }
-      const globalSelect = document.getElementById("kruizly-hub-select");
+      const globalSelect = document.getElementById("Kruzly-hub-select");
       if (globalSelect && globalSelect.value !== next) globalSelect.value = next;
-      window.dispatchEvent(new CustomEvent("kruizly:hubchange", {
+      window.dispatchEvent(new CustomEvent("Kruzly:hubchange", {
         detail: { hubId: next ? Number(next) : null, hub: hub || null, hubs: hubs.slice() }
       }));
     };
 
-    window.KRUIZLY_HUBS = hubs.slice();
-    window.getKruizlySelectedHubId = getSelectedHubId;
-    window.getKruizlySelectedHub = selectedHub;
-    window.setKruizlySelectedHubId = function (id) {
+    window.Kruzly_HUBS = hubs.slice();
+    window.getKruzlySelectedHubId = getSelectedHubId;
+    window.getKruzlySelectedHub = selectedHub;
+    window.setKruzlySelectedHubId = function (id) {
       setSelectedHubId(id);
       render();
-      window.dispatchEvent(new CustomEvent("kruizly:hubchange", {
+      window.dispatchEvent(new CustomEvent("Kruzly:hubchange", {
         detail: { hubId: id ? Number(id) : null, hub: selectedHub() || null, hubs: hubs.slice() }
       }));
     };
@@ -220,7 +220,7 @@
       await fetchHubs();
       render();
       const hub = selectedHub();
-      window.dispatchEvent(new CustomEvent("kruizly:hubchange", {
+      window.dispatchEvent(new CustomEvent("Kruzly:hubchange", {
         detail: { hubId: getSelectedHubId() ? Number(getSelectedHubId()) : null, hub: hub || null, hubs: hubs.slice(), initial: true }
       }));
     } catch (error) {
@@ -229,7 +229,7 @@
     }
   }
 
-  window.KRUIZLYHubContext = {
+  window.KruzlyHubContext = {
     init, fetchHubs, render, getSelectedHubId, setSelectedHubId, selectedHub
   };
 

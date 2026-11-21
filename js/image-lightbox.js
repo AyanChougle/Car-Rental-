@@ -1,5 +1,5 @@
 /**
- * KRUIZLY Shared Media Preview & Lightbox Utilities
+ * Kruzly Shared Media Preview & Lightbox Utilities
  * Handles authenticated protected media fetching (using same-origin blob: URLs
  * so X-Frame-Options: SAMEORIGIN never blocks PDF/image previews), format
  * detection across all supported image & document extensions, SVG fallback
@@ -269,7 +269,7 @@ async function getActiveAuthToken() {
 
 function isProtectedPlaceholderSvg(text = "") {
   return (
-    text.includes("KRUIZLY Protected Storage") ||
+    text.includes("Kruzly Protected Storage") ||
     text.includes("Document Preview") && text.includes("Ref:")
   );
 }
@@ -433,7 +433,7 @@ function ensureLightboxDom() {
   }
 
   const wrapper = document.createElement("div");
-  wrapper.id = "kruizlyGlobalLightbox";
+  wrapper.id = "KruzlyGlobalLightbox";
   wrapper.setAttribute("role", "dialog");
   wrapper.setAttribute("aria-modal", "true");
   wrapper.style.cssText = [
@@ -539,7 +539,7 @@ function renderNonInlineOrErrorCard(stage, title, message, downloadHref, badgeLa
 }
 
 /**
- * Open any image, PDF, or media file in the global KRUIZLY lightbox.
+ * Open any image, PDF, or media file in the global Kruzly lightbox.
  * Protected URLs & PDFs are fetched via fetchProtectedMediaPreview() into a
  * same-origin blob: URL so Bearer tokens work and X-Frame-Options: SAMEORIGIN
  * never produces a blank white frame.

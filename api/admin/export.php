@@ -191,29 +191,67 @@ foreach ($filteredBookings as $b) {
             $insp = [];
         }
     }
+    $pInsp = [];
+    if (!empty($b['pickup_inspection'])) {
+        $pInsp = is_string($b['pickup_inspection']) ? json_decode($b['pickup_inspection'], true) : $b['pickup_inspection'];
+        if (!is_array($pInsp)) {
+            $pInsp = [];
+        }
+    }
 
     $startOdoRaw = exportFirstNonEmpty(
-        $b['start_odometer'] ?? null, $b['pickup_odometer'] ?? null,
-        $insp['pickupOdometer'] ?? null, $insp['startOdometer'] ?? null, $insp['odometerStart'] ?? null
+        $b['start_odometer'] ?? null, $b['startOdometer'] ?? null,
+        $b['pickup_odometer'] ?? null, $b['pickupOdometer'] ?? null,
+        $b['pickup_odo'] ?? null, $b['start_odo'] ?? null,
+        $insp['pickupOdometer'] ?? null, $insp['pickup_odometer'] ?? null,
+        $insp['startOdometer'] ?? null, $insp['start_odometer'] ?? null,
+        $insp['odometerStart'] ?? null, $insp['odometer_start'] ?? null,
+        $pInsp['pickupOdometer'] ?? null, $pInsp['pickup_odometer'] ?? null,
+        $pInsp['startOdometer'] ?? null, $pInsp['start_odometer'] ?? null,
+        $pInsp['odometerStart'] ?? null, $pInsp['odometer_start'] ?? null
     );
     $endOdoRaw = exportFirstNonEmpty(
-        $b['end_odometer'] ?? null, $b['return_odometer'] ?? null,
-        $insp['returnOdometer'] ?? null, $insp['endOdometer'] ?? null, $insp['odometerEnd'] ?? null
+        $b['end_odometer'] ?? null, $b['endOdometer'] ?? null,
+        $b['return_odometer'] ?? null, $b['returnOdometer'] ?? null,
+        $b['drop_odometer'] ?? null, $b['dropOdometer'] ?? null,
+        $b['return_odo'] ?? null, $b['end_odo'] ?? null,
+        $insp['returnOdometer'] ?? null, $insp['return_odometer'] ?? null,
+        $insp['endOdometer'] ?? null, $insp['end_odometer'] ?? null,
+        $insp['odometerEnd'] ?? null, $insp['odometer_end'] ?? null,
+        $pInsp['returnOdometer'] ?? null, $pInsp['return_odometer'] ?? null,
+        $pInsp['endOdometer'] ?? null, $pInsp['end_odometer'] ?? null,
+        $pInsp['odometerEnd'] ?? null, $pInsp['odometer_end'] ?? null
     );
     $startFastagRaw = exportFirstNonEmpty(
-        $b['start_fastag'] ?? null, $b['pickup_fastag'] ?? null,
-        $insp['pickupFastagBalance'] ?? null, $insp['startFastag'] ?? null, $insp['fastagStart'] ?? null
+        $b['start_fastag'] ?? null, $b['startFastag'] ?? null,
+        $b['pickup_fastag'] ?? null, $b['pickupFastag'] ?? null,
+        $b['pickup_fastag_balance'] ?? null, $b['pickupFastagBalance'] ?? null,
+        $insp['pickupFastagBalance'] ?? null, $insp['pickup_fastag_balance'] ?? null,
+        $insp['startFastag'] ?? null, $insp['start_fastag'] ?? null,
+        $insp['fastagStart'] ?? null, $insp['fastag_start'] ?? null,
+        $pInsp['pickupFastagBalance'] ?? null, $pInsp['pickup_fastag_balance'] ?? null,
+        $pInsp['startFastag'] ?? null, $pInsp['start_fastag'] ?? null
     );
     $returnFastagRaw = exportFirstNonEmpty(
-        $b['return_fastag'] ?? null, $b['end_fastag'] ?? null,
-        $insp['returnFastagBalance'] ?? null, $insp['endFastag'] ?? null, $insp['fastagEnd'] ?? null
+        $b['return_fastag'] ?? null, $b['returnFastag'] ?? null,
+        $b['end_fastag'] ?? null, $b['endFastag'] ?? null,
+        $b['return_fastag_balance'] ?? null, $b['returnFastagBalance'] ?? null,
+        $insp['returnFastagBalance'] ?? null, $insp['return_fastag_balance'] ?? null,
+        $insp['endFastag'] ?? null, $insp['end_fastag'] ?? null,
+        $insp['fastagEnd'] ?? null, $insp['fastag_end'] ?? null,
+        $pInsp['returnFastagBalance'] ?? null, $pInsp['return_fastag_balance'] ?? null,
+        $pInsp['endFastag'] ?? null, $pInsp['end_fastag'] ?? null
     );
 
     $startOdo = exportFormatNumOrEmpty($startOdoRaw);
     $endOdo = exportFormatNumOrEmpty($endOdoRaw);
     $distanceKm = (is_numeric($startOdo) && is_numeric($endOdo) && (float)$endOdo >= (float)$startOdo)
         ? round((float)$endOdo - (float)$startOdo, 2)
-        : '';
+        : exportFormatNumOrEmpty(exportFirstNonEmpty(
+            $b['total_km'] ?? null, $b['distance_driven'] ?? null, $b['totalKm'] ?? null,
+            $insp['totalKm'] ?? null, $insp['distanceDriven'] ?? null, $insp['distance_km'] ?? null,
+            $pInsp['totalKm'] ?? null, $pInsp['distanceDriven'] ?? null, $pInsp['distance_km'] ?? null
+        ));
 
     $startFastag = exportFormatNumOrEmpty($startFastagRaw);
     $returnFastag = exportFormatNumOrEmpty($returnFastagRaw);
@@ -226,8 +264,16 @@ foreach ($filteredBookings as $b) {
     $dailyRate = $bookedDays > 0 && $netRental > 0 ? round($netRental / $bookedDays, 2) : 0.0;
 
     $isCancelled = !empty($fin['is_cancelled']);
-    $isActiveTrip = !empty($b['computed_is_active_trip']);
-    $isCompleted = !empty($b['computed_is_completed']);
+    if (!isset($b['computed_is_active_trip']) || !isset($b['computed_is_completed'])) {
+        $tripState = KpiService::isBookingOnRoadNow($b, $dates, $fin);
+        $isActiveTrip = !empty($tripState['is_active_trip']);
+        $isCompleted = !empty($tripState['is_completed']);
+        $isScheduled = !empty($tripState['is_scheduled']);
+    } else {
+        $isActiveTrip = !empty($b['computed_is_active_trip']);
+        $isCompleted = !empty($b['computed_is_completed']);
+        $isScheduled = !empty($b['computed_is_scheduled']);
+    }
 
     if ($isCancelled) {
         $opStatus = 'CANCELLED';
@@ -671,7 +717,7 @@ if ($format === 'json' || (!isset($_GET['format']) && !isset($_GET['csv']))) {
 }
 
 // CSV Export
-$filename = 'KRUIZLY_Export_' . ($fromYmd ?: 'all') . '_to_' . ($toYmd ?: 'present') . '_' . date('Ymd_His') . '.csv';
+$filename = 'Kruzly_Export_' . ($fromYmd ?: 'all') . '_to_' . ($toYmd ?: 'present') . '_' . date('Ymd_His') . '.csv';
 header('Content-Type: text/csv; charset=utf-8');
 header('Content-Disposition: attachment; filename="' . $filename . '"');
 

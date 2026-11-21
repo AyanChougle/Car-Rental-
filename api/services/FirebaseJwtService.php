@@ -108,7 +108,7 @@ class FirebaseJwtService {
         if (!is_dir($cacheDir)) {
             @mkdir($cacheDir, 0755, true);
         }
-        $cacheFile = (is_dir($cacheDir) && is_writable($cacheDir) ? $cacheDir : sys_get_temp_dir()) . '/kruizly_google_certs.json';
+        $cacheFile = (is_dir($cacheDir) && is_writable($cacheDir) ? $cacheDir : sys_get_temp_dir()) . '/Kruzly_google_certs.json';
 
         if (file_exists($cacheFile) && ($now - filemtime($cacheFile)) < 86400) {
             $cachedData = json_decode((string)@file_get_contents($cacheFile), true);
@@ -128,7 +128,7 @@ class FirebaseJwtService {
             curl_setopt($ch, CURLOPT_TIMEOUT, 6);
             curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
             curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-            curl_setopt($ch, CURLOPT_USERAGENT, 'KRUIZLY-PHP-API/1.0');
+            curl_setopt($ch, CURLOPT_USERAGENT, 'Kruzly-PHP-API/1.0');
             $result = curl_exec($ch);
             $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             curl_close($ch);
@@ -142,7 +142,7 @@ class FirebaseJwtService {
             $context = stream_context_create([
                 'http' => [
                     'timeout' => 5,
-                    'header' => "User-Agent: KRUIZLY-PHP-API/1.0\r\n"
+                    'header' => "User-Agent: Kruzly-PHP-API/1.0\r\n"
                 ],
                 'ssl' => [
                     'verify_peer' => false,

@@ -2,7 +2,7 @@
 /**
  * api/services/MailService.php
  * 
- * Standalone Pure PHP SMTP Email Dispatcher for KRUIZLY.
+ * Standalone Pure PHP SMTP Email Dispatcher for Kruzly.
  * Supports TLS, authentication, HTML emails, and PDF attachments.
  */
 
@@ -56,7 +56,7 @@ class MailService {
             self::sendCommand($socket, "RCPT TO: <$to>");
             self::sendCommand($socket, "DATA");
 
-            $boundary = "==KRUIZLY_MULTIPART_" . md5((string)time());
+            $boundary = "==Kruzly_MULTIPART_" . md5((string)time());
 
             $headers = [
                 "From: $fromName <$fromEmail>",
@@ -64,7 +64,7 @@ class MailService {
                 "Subject: $subject",
                 "MIME-Version: 1.0",
                 "Content-Type: multipart/mixed; boundary=\"$boundary\"",
-                "X-Mailer: KRUIZLY-PHP-Mailer/1.0"
+                "X-Mailer: Kruzly-PHP-Mailer/1.0"
             ];
 
             $msg = implode("\r\n", $headers) . "\r\n\r\n";

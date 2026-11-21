@@ -1,11 +1,11 @@
 /**
  * js/coupon-service.js
  * 
- * Production server-side coupon validation and suggestion catalog for KRUIZLY.
+ * Production server-side coupon validation and suggestion catalog for Kruzly.
  * Authoritative source: Hostinger MySQL Backend API (/api/coupons).
  */
 
-import { api } from "./kruizly-api.js?v=20261001-v2";
+import { api } from "./Kruzly-api.js?v=20261001-v2";
 
 /**
  * Fetches active available coupons from backend database for suggestions in UI.

@@ -2,7 +2,7 @@
 /**
  * api/config/config.php
  * 
- * Central Configuration for KRUIZLY PHP Backend.
+ * Central Configuration for Kruzly PHP Backend.
  * Loads protected environment variables from .env (never commit secrets in source).
  */
 
@@ -48,7 +48,7 @@ date_default_timezone_set('Asia/Kolkata');
     }
 })();
 
-function kruizlyEnv(string $key, ?string $default = null): ?string {
+function KruzlyEnv(string $key, ?string $default = null): ?string {
     $val = getenv($key);
     if ($val === false && isset($_ENV[$key])) {
         $val = (string)$_ENV[$key];
@@ -64,7 +64,7 @@ function kruizlyEnv(string $key, ?string $default = null): ?string {
 
 // Error reporting for production vs development (never leak errors in production)
 $isLocal = in_array($_SERVER['HTTP_HOST'] ?? '', ['127.0.0.1', 'localhost', 'localhost:5502', 'localhost:5501'], true)
-    || (kruizlyEnv('APP_ENV', 'production') === 'local');
+    || (KruzlyEnv('APP_ENV', 'production') === 'local');
 if ($isLocal && PHP_SAPI === 'cli') {
     error_reporting(E_ALL);
     ini_set('display_errors', '1');
@@ -76,23 +76,23 @@ if ($isLocal && PHP_SAPI === 'cli') {
 // ------------------------------------------------------------
 // 1. DATABASE CONFIGURATION (Protected Environment Variables)
 // ------------------------------------------------------------
-define('DB_HOST', kruizlyEnv('DB_HOST', 'localhost'));
-define('DB_PORT', kruizlyEnv('DB_PORT', '3306'));
-define('DB_NAME', kruizlyEnv('DB_NAME', ''));
-define('DB_USER', kruizlyEnv('DB_USER', ''));
-define('DB_PASS', kruizlyEnv('DB_PASS', ''));
+define('DB_HOST', KruzlyEnv('DB_HOST', 'localhost'));
+define('DB_PORT', KruzlyEnv('DB_PORT', '3306'));
+define('DB_NAME', KruzlyEnv('DB_NAME', ''));
+define('DB_USER', KruzlyEnv('DB_USER', ''));
+define('DB_PASS', KruzlyEnv('DB_PASS', ''));
 define('DB_CHARSET', 'utf8mb4');
 
 // ------------------------------------------------------------
 // 2. FIREBASE & JWT AUTHENTICATION
 // ------------------------------------------------------------
-define('FIREBASE_PROJECT_ID', kruizlyEnv('FIREBASE_PROJECT_ID', 'carrentpeweb'));
+define('FIREBASE_PROJECT_ID', KruzlyEnv('FIREBASE_PROJECT_ID', 'carrentpeweb'));
 
 // SECURITY: Must be supplied strictly via environment / .env (no hardcoded fallback secret)
-define('JWT_SECRET', trim((string)kruizlyEnv('JWT_SECRET', '')));
+define('JWT_SECRET', trim((string)KruzlyEnv('JWT_SECRET', '')));
 
 // Admin emails that auto-get admin role on first login
-define('ADMIN_EMAILS', ['ayan@kruizly.com', 'admin@kruizly.com', 'ayanchougle@gmail.com', 'carrentpedatabase@gmail.com', 'currentpedatabase@gmail.com']);
+define('ADMIN_EMAILS', ['ayan@Kruzly.com', 'admin@Kruzly.com', 'ayanchougle@gmail.com', 'carrentpedatabase@gmail.com', 'currentpedatabase@gmail.com']);
 
 // Token expiration times (seconds)
 define('JWT_ACCESS_TOKEN_TTL', 86400); // 24 hours
@@ -101,7 +101,7 @@ define('JWT_REFRESH_TOKEN_TTL', 604800); // 7 days
 // ------------------------------------------------------------
 // 3. FILE STORAGE PATHS (Hostinger Filesystem)
 // ------------------------------------------------------------
-$envStorage = trim((string)kruizlyEnv('STORAGE_ROOT', ''));
+$envStorage = trim((string)KruzlyEnv('STORAGE_ROOT', ''));
 if ($envStorage !== '' && (str_contains($envStorage, 'YOUR_') || str_contains($envStorage, '<'))) {
     $envStorage = '';
 }
@@ -112,29 +112,29 @@ if (!is_dir($storagePath)) {
     @mkdir($storagePath, 0755, true);
 }
 define('STORAGE_ROOT', $storagePath);
-define('MAX_UPLOAD_SIZE', (int)(kruizlyEnv('MAX_UPLOAD_SIZE', (string)(10 * 1024 * 1024))));
+define('MAX_UPLOAD_SIZE', (int)(KruzlyEnv('MAX_UPLOAD_SIZE', (string)(10 * 1024 * 1024))));
 
 // ------------------------------------------------------------
 // 4. SMTP EMAIL CONFIGURATION
 // ------------------------------------------------------------
-define('SMTP_HOST', kruizlyEnv('SMTP_HOST', ''));
-define('SMTP_PORT', (int)kruizlyEnv('SMTP_PORT', '587'));
-$envSmtpUser = trim((string)kruizlyEnv('SMTP_USER', ''));
+define('SMTP_HOST', KruzlyEnv('SMTP_HOST', ''));
+define('SMTP_PORT', (int)KruzlyEnv('SMTP_PORT', '587'));
+$envSmtpUser = trim((string)KruzlyEnv('SMTP_USER', ''));
 if (str_contains($envSmtpUser, 'YOUR_') || str_contains($envSmtpUser, '<')) {
-    $envSmtpUser = 'support@kruizly.com';
+    $envSmtpUser = 'support@Kruzly.com';
 }
 define('SMTP_USER', $envSmtpUser);
-define('SMTP_PASS', kruizlyEnv('SMTP_PASS', ''));
-define('SMTP_FROM_EMAIL', kruizlyEnv('SMTP_FROM_EMAIL', SMTP_USER ?: 'support@kruizly.com'));
-define('SMTP_FROM_NAME', kruizlyEnv('SMTP_FROM_NAME', 'KRUIZLY Car Rentals'));
+define('SMTP_PASS', KruzlyEnv('SMTP_PASS', ''));
+define('SMTP_FROM_EMAIL', KruzlyEnv('SMTP_FROM_EMAIL', SMTP_USER ?: 'support@Kruzly.com'));
+define('SMTP_FROM_NAME', KruzlyEnv('SMTP_FROM_NAME', 'Kruzly Car Rentals'));
 
 // ------------------------------------------------------------
 // 5. COMPANY DETAILS
 // ------------------------------------------------------------
-define('COMPANY_NAME', 'KRUIZLY');
+define('COMPANY_NAME', 'Kruzly');
 define('COMPANY_TAGLINE', 'Premium Self-Drive Car Rentals');
 define('COMPANY_PHONE', '+91 91671 64547');
-define('COMPANY_EMAIL', 'support@kruizly.com');
+define('COMPANY_EMAIL', 'support@Kruzly.com');
 define('COMPANY_ADDRESS', 'Gavson Business Park, Ghansoli, Navi Mumbai, Maharashtra 400701');
 
 // Helper function for JSON responses

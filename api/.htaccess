@@ -1,4 +1,4 @@
-# KRUIZLY API Routing & Security
+# Kruzly API Routing & Security
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteBase /api/

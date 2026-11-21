@@ -81,7 +81,7 @@ php -r "echo bin2hex(random_bytes(32));"
 curl -X POST http://localhost/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{
-    "email": "test@kruizly.com",
+    "email": "test@Kruzly.com",
     "password": "Test1234",
     "name": "Test User"
   }'

@@ -1,5 +1,5 @@
 -- =====================================================================
--- KRUIZLY SQL MIGRATION: SYNC PARTNER FLEETS, HOST EMAILS & LEADS
+-- Kruzly SQL MIGRATION: SYNC PARTNER FLEETS, HOST EMAILS & LEADS
 -- Database: u303154098_carRentpe
 -- =====================================================================
 
@@ -89,10 +89,10 @@ SET
     WHEN LOWER(TRIM(`owner_name`)) IN ('tai phad', 'tai tushar phad') THEN 'tusharphad1995@gmail.com'
     WHEN LOWER(TRIM(`owner_name`)) = 'saif feroz shaikh' THEN 'ferozshaikh93240@gmail.com'
     WHEN LOWER(TRIM(`owner_name`)) = 'omkar tapshale' THEN 'otapshale@gmail.com'
-    WHEN LOWER(TRIM(`owner_name`)) = 'anil vishwakarma' THEN 'anil.vishwakarma@partner.kruizly.com'
-    WHEN LOWER(TRIM(`owner_name`)) = 'anil kumar gupta' THEN 'anil.gupta@partner.kruizly.com'
-    WHEN LOWER(TRIM(`owner_name`)) IN ('viran gupta', 'viren gupta') THEN 'viran.gupta@partner.kruizly.com'
-    WHEN LOWER(TRIM(`owner_name`)) = 'kruizly fleet host' THEN 'host@kruizly.com'
+    WHEN LOWER(TRIM(`owner_name`)) = 'anil vishwakarma' THEN 'anil.vishwakarma@partner.Kruzly.com'
+    WHEN LOWER(TRIM(`owner_name`)) = 'anil kumar gupta' THEN 'anil.gupta@partner.Kruzly.com'
+    WHEN LOWER(TRIM(`owner_name`)) IN ('viran gupta', 'viren gupta') THEN 'viran.gupta@partner.Kruzly.com'
+    WHEN LOWER(TRIM(`owner_name`)) = 'Kruzly fleet host' THEN 'host@Kruzly.com'
     ELSE COALESCE(`owner_email`, '')
   END,
   `owner_phone` = CASE 
@@ -106,7 +106,7 @@ SET
     WHEN LOWER(TRIM(`owner_name`)) = 'anil vishwakarma' THEN '9819863286'
     WHEN LOWER(TRIM(`owner_name`)) = 'anil kumar gupta' THEN '9820019727'
     WHEN LOWER(TRIM(`owner_name`)) IN ('viran gupta', 'viren gupta') THEN '9820585577'
-    WHEN LOWER(TRIM(`owner_name`)) = 'kruizly fleet host' THEN '+91 93240 21200'
+    WHEN LOWER(TRIM(`owner_name`)) = 'Kruzly fleet host' THEN '+91 93240 21200'
     ELSE COALESCE(`owner_phone`, '')
   END
 WHERE `owner_name` IS NOT NULL AND `owner_name` != '';
@@ -117,14 +117,14 @@ ALTER TABLE `admin_users` ADD COLUMN IF NOT EXISTS `hub_id` INT DEFAULT 0;
 INSERT INTO `admin_users` (`firebase_uid`, `email`, `name`, `role`)
 VALUES 
   ('2RzZfetVnmdHQa119Mddj80bPrs2', 'carrentpedatabase@gmail.com', 'Car Database Admin', 'super_admin'),
-  ('admin_kruizly_ayan', 'admin@kruizly.com', 'Kruizly Admin', 'super_admin'),
-  ('admin_ayan_chougle', 'ayan@kruizly.com', 'Ayan Chougle', 'super_admin')
+  ('admin_Kruzly_ayan', 'admin@Kruzly.com', 'Kruzly Admin', 'super_admin'),
+  ('admin_ayan_chougle', 'ayan@Kruzly.com', 'Ayan Chougle', 'super_admin')
 ON DUPLICATE KEY UPDATE 
   `role` = 'super_admin';
 
 UPDATE `users` 
 SET `role` = 'super_admin' 
-WHERE LOWER(TRIM(`email`)) IN ('carrentpedatabase@gmail.com', 'admin@kruizly.com', 'ayan@kruizly.com','currentpedatabase@gmail.com');
+WHERE LOWER(TRIM(`email`)) IN ('carrentpedatabase@gmail.com', 'admin@Kruzly.com', 'ayan@Kruzly.com','currentpedatabase@gmail.com');
 
 -- 5b. Seed partner host user accounts into users table
 INSERT INTO `users` (`firebase_uid`, `name`, `email`, `phone`, `role`, `created_at`, `updated_at`)
@@ -136,9 +136,9 @@ VALUES
   ('host_tai_phad', 'Tai Phad', 'tusharphad1995@gmail.com', '9136431378', 'host', NOW(), NOW()),
   ('host_saif_feroz_shaikh', 'Saif Feroz Shaikh', 'ferozshaikh93240@gmail.com', '9324021200', 'host', NOW(), NOW()),
   ('host_omkar_tapshale', 'Omkar Tapshale', 'otapshale@gmail.com', '8898948642', 'host', NOW(), NOW()),
-  ('host_anil_vishwakarma', 'Anil Vishwakarma', 'anil.vishwakarma@partner.kruizly.com', '9819863286', 'host', NOW(), NOW()),
-  ('host_anil_gupta', 'Anil Kumar Gupta', 'anil.gupta@partner.kruizly.com', '9820019727', 'host', NOW(), NOW()),
-  ('host_viran_gupta', 'Viran Gupta', 'viran.gupta@partner.kruizly.com', '9820585577', 'host', NOW(), NOW())
+  ('host_anil_vishwakarma', 'Anil Vishwakarma', 'anil.vishwakarma@partner.Kruzly.com', '9819863286', 'host', NOW(), NOW()),
+  ('host_anil_gupta', 'Anil Kumar Gupta', 'anil.gupta@partner.Kruzly.com', '9820019727', 'host', NOW(), NOW()),
+  ('host_viran_gupta', 'Viran Gupta', 'viran.gupta@partner.Kruzly.com', '9820585577', 'host', NOW(), NOW())
 ON DUPLICATE KEY UPDATE
   `name` = VALUES(`name`),
   `phone` = COALESCE(NULLIF(VALUES(`phone`), ''), `phone`),
@@ -165,9 +165,9 @@ VALUES
   ('Tai Phad', '9136431378', 'tusharphad1995@gmail.com', 'active_partner', 'high', 'fleet_partner', 'Navi Mumbai', 'Tata Punch', 2026, 'Active host fleet partner', NOW()),
   ('Saif Feroz Shaikh', '9324021200', 'ferozshaikh93240@gmail.com', 'active_partner', 'high', 'fleet_partner', 'Navi Mumbai', 'Mahindra Thar', 2025, 'Active host fleet partner', NOW()),
   ('Omkar Tapshale', '8898948642', 'otapshale@gmail.com', 'active_partner', 'high', 'fleet_partner', 'Navi Mumbai', 'Hyundai Creta', 2024, 'Active host fleet partner', NOW()),
-  ('Anil Vishwakarma', '9819863286', 'anil.vishwakarma@partner.kruizly.com', 'active_partner', 'high', 'fleet_partner', 'Navi Mumbai', 'Maruti Suzuki Ertiga', 2024, 'Active host fleet partner', NOW()),
-  ('Anil Kumar Gupta', '9820019727', 'anil.gupta@partner.kruizly.com', 'active_partner', 'high', 'fleet_partner', 'Navi Mumbai', 'Maruti Suzuki Swift', 2024, 'Active host fleet partner', NOW()),
-  ('Viran Gupta', '9820585577', 'viran.gupta@partner.kruizly.com', 'active_partner', 'high', 'fleet_partner', 'Navi Mumbai', 'Maruti Suzuki Ertiga', 2024, 'Active host fleet partner', NOW());
+  ('Anil Vishwakarma', '9819863286', 'anil.vishwakarma@partner.Kruzly.com', 'active_partner', 'high', 'fleet_partner', 'Navi Mumbai', 'Maruti Suzuki Ertiga', 2024, 'Active host fleet partner', NOW()),
+  ('Anil Kumar Gupta', '9820019727', 'anil.gupta@partner.Kruzly.com', 'active_partner', 'high', 'fleet_partner', 'Navi Mumbai', 'Maruti Suzuki Swift', 2024, 'Active host fleet partner', NOW()),
+  ('Viran Gupta', '9820585577', 'viran.gupta@partner.Kruzly.com', 'active_partner', 'high', 'fleet_partner', 'Navi Mumbai', 'Maruti Suzuki Ertiga', 2024, 'Active host fleet partner', NOW());
 
 -- 7. Add payout model columns to partner_cars and vehicles
 ALTER TABLE `partner_cars` 
@@ -218,7 +218,7 @@ SELECT
   COALESCE(NULLIF(v.car_id, ''), CONCAT('CRP-', LPAD(v.id, 3, '0'))) AS `car_id`,
   u.id AS `user_id`,
   COALESCE(u.firebase_uid, CONCAT('host_', REPLACE(LOWER(v.owner_name), ' ', '_'))) AS `firebase_uid`,
-  COALESCE(NULLIF(v.owner_name, ''), 'Kruizly Fleet Host') AS `user_name`,
+  COALESCE(NULLIF(v.owner_name, ''), 'Kruzly Fleet Host') AS `user_name`,
   COALESCE(NULLIF(v.owner_phone, ''), u.phone, '') AS `user_phone`,
   COALESCE(NULLIF(v.owner_email, ''), u.email, '') AS `user_email`,
   v.brand,
@@ -246,7 +246,7 @@ SELECT
 FROM (
   SELECT * FROM `vehicles`
   WHERE (LOWER(TRIM(acquisition_type)) IN ('partner', 'host', 'hosted')
-     OR (owner_name IS NOT NULL AND owner_name != '' AND owner_name NOT IN ('Fleet Catalog', 'KRUIZLY')))
+     OR (owner_name IS NOT NULL AND owner_name != '' AND owner_name NOT IN ('Fleet Catalog', 'Kruzly')))
     AND reg_no IS NOT NULL AND reg_no != ''
   GROUP BY reg_no
 ) v

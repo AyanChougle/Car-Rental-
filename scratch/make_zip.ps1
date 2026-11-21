@@ -1,5 +1,5 @@
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$zipPath = 'D:\AYAN\Car-Rental-\kruizly_partner_and_kpi_sync.zip'
+$zipPath = 'D:\AYAN\Car-Rental-\Kruzly_partner_and_kpi_sync.zip'
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 $zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
 if (Test-Path 'D:\AYAN\Car-Rental-\accounts.html') { [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, 'D:\AYAN\Car-Rental-\accounts.html', 'accounts.html') }
@@ -18,7 +18,7 @@ if (Test-Path 'D:\AYAN\Car-Rental-\js\auth.js') { [System.IO.Compression.ZipFile
 if (Test-Path 'D:\AYAN\Car-Rental-\js\booking-calculator.js') { [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, 'D:\AYAN\Car-Rental-\js\booking-calculator.js', 'js/booking-calculator.js') }
 if (Test-Path 'D:\AYAN\Car-Rental-\js\executive.js') { [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, 'D:\AYAN\Car-Rental-\js\executive.js', 'js/executive.js') }
 if (Test-Path 'D:\AYAN\Car-Rental-\js\image-lightbox.js') { [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, 'D:\AYAN\Car-Rental-\js\image-lightbox.js', 'js/image-lightbox.js') }
-if (Test-Path 'D:\AYAN\Car-Rental-\js\kruizly-api.js') { [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, 'D:\AYAN\Car-Rental-\js\kruizly-api.js', 'js/kruizly-api.js') }
+if (Test-Path 'D:\AYAN\Car-Rental-\js\Kruzly-api.js') { [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, 'D:\AYAN\Car-Rental-\js\Kruzly-api.js', 'js/Kruzly-api.js') }
 if (Test-Path 'D:\AYAN\Car-Rental-\api\config\config.php') { [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, 'D:\AYAN\Car-Rental-\api\config\config.php', 'api/config/config.php') }
 if (Test-Path 'D:\AYAN\Car-Rental-\api\config\database.php') { [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, 'D:\AYAN\Car-Rental-\api\config\database.php', 'api/config/database.php') }
 if (Test-Path 'D:\AYAN\Car-Rental-\api\middleware\auth.php') { [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, 'D:\AYAN\Car-Rental-\api\middleware\auth.php', 'api/middleware/auth.php') }

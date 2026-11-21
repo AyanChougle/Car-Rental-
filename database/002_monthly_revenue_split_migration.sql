@@ -1,5 +1,5 @@
 -- ============================================================================
--- KRUIZLY PRODUCTION SQL MIGRATION: MONTHLY REVENUE SPLIT ATTRIBUTION
+-- Kruzly PRODUCTION SQL MIGRATION: MONTHLY REVENUE SPLIT ATTRIBUTION
 -- Run this script via phpMyAdmin or MySQL CLI on Hostinger database
 -- ============================================================================
 

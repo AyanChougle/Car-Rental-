@@ -2,7 +2,7 @@
 /**
  * api/services/KpiService.php
  *
- * Unified Authoritative Server-Side Engines for KRUIZLY:
+ * Unified Authoritative Server-Side Engines for Kruzly:
  * 1. Date & Rental Duration Engine (IST '+05:30', 24-hour rolling block convention, strict validation)
  * 2. Financial Calculation Engine (base + driver + extra - discount; deposits excluded; verified collections & refunds separated)
  * 3. Hub Attribution Engine (100% DB-driven `hubs` table; never defaults missing hub_id to Hub 1; cross-hub return tracking)

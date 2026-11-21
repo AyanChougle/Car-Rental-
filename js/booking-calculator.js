@@ -2,7 +2,7 @@
  * js/booking-calculator.js
  * 
  * Single authoritative source of truth for duration and price calculations
- * across KRUIZLY (booking page, checkout/payment page, profile, invoices, and admin).
+ * across Kruzly (booking page, checkout/payment page, profile, invoices, and admin).
  */
 
 /**

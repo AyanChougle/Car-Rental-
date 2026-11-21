@@ -13,16 +13,21 @@
 
 import { auth } from "./firebase-init.js";
 import { checkAuth, getCurrentUser, setStoredUser, isExecutiveUser, isManagerUser, isAdminUser } from "./auth.js?v=20260908-v5";
-import { api, API_BASE_URL, getAuthToken } from "./kruizly-api.js?v=20261017-v14";
+import { api, API_BASE_URL, getAuthToken } from "./Kruzly-api.js?v=20261017-v14";
 import "./nav-helper.js?v=20260928-v2";
 import { formatBookingNumber } from "./booking-reference.js";
-import { initialiseAdminCalendar, loadAdminCalendar } from "./admin.js?v=20261112-v3";
+import { initialiseAdminCalendar, loadAdminCalendar } from "./admin.js?v=20261112-v4";
 import {
   openImageLightbox,
   isPdfDocument,
   fetchProtectedMediaPreview,
   revokeObjectUrlSafely,
 } from "./image-lightbox.js?v=20261112-v3";
+import {
+  isBookingOnRoadNow,
+  isBookingReturned,
+  isBookingCancelledOrClosed,
+} from "./fleet-status.js?v=20261112-v4";
 import { MEDIA_SERVER_URL } from "./media-config.js";
 
 let activeExecPaymentObjectUrl = "";
@@ -222,7 +227,7 @@ function getWhatsAppBookingUrl(b) {
       : "";
 
     waMsg = encodeURIComponent(
-      `❌ *KRUIZLY BOOKING CANCELLED*\n\n` +
+      `❌ *Kruzly BOOKING CANCELLED*\n\n` +
       `Dear *${b?.userName || "Valued Customer"}*,\n` +
       `We regret to inform you that your rental reservation has been *CANCELLED*. ❌\n\n` +
       `📋 *Booking ID:* #${formatBookingNumber(b)}\n` +
@@ -234,11 +239,11 @@ function getWhatsAppBookingUrl(b) {
       `❌ *Status:* Booking Cancelled\n` +
       `📝 *Reason:* ${reason}${refundInfo}\n\n` +
       `If you have questions or would like to re-book, please contact our support team at +91 91671 64547.\n` +
-      `Thank you for your interest in KRUIZLY.`
+      `Thank you for your interest in Kruzly.`
     );
   } else {
     waMsg = encodeURIComponent(
-      `🎉 *KRUIZLY BOOKING APPROVED & CONFIRMED!*\n\n` +
+      `🎉 *Kruzly BOOKING APPROVED & CONFIRMED!*\n\n` +
       `Dear *${b?.userName || "Valued Customer"}*,\n` +
       `Your rental reservation has been officially approved! 🚗💨\n\n` +
       `📋 *Booking ID:* #${formatBookingNumber(b)}\n` +
@@ -250,7 +255,7 @@ function getWhatsAppBookingUrl(b) {
       `✅ *Status:* Confirmed & Approved\n\n` +
       `📍 *Pickup:* Hub not assigned\n` +
       `Please carry your original Driving License & Aadhaar Card.\n\n` +
-      `Need help? Call +91 91671 64547. Thank you for choosing KRUIZLY!`
+      `Need help? Call +91 91671 64547. Thank you for choosing Kruzly!`
     );
   }
 
@@ -490,7 +495,7 @@ async function loadExecutiveHostBank() {
 async function loadAllExecutiveData() {
     loadExecutiveHostBank();
   try {
-    const selectedHubId = window.getKruizlySelectedHubId ? window.getKruizlySelectedHubId() : "";
+    const selectedHubId = window.getKruzlySelectedHubId ? window.getKruzlySelectedHubId() : "";
     const hubParams = selectedHubId ? { hub_id: selectedHubId } : {};
     const [bookingsRes, paymentsRes, kycRes, fleetRes, couponsRes, bankRes] = await Promise.all([
       api.get("/bookings", hubParams).catch(() => ({ bookings: [] })),
@@ -696,7 +701,7 @@ async function exportExecutiveDatasheet() {
   const status = $("execStatusFilter")?.value || "all";
   const search = ($("execSearchInput")?.value || "").trim();
   const sort = $("execSortOrder")?.value || "desc";
-  const hubId = window.getKruizlySelectedHubId ? window.getKruizlySelectedHubId() : "";
+  const hubId = window.getKruzlySelectedHubId ? window.getKruzlySelectedHubId() : "";
 
   const params = { format: "json", sort, status, _t: Date.now() };
   if (fromDate) params.from = fromDate;
@@ -710,7 +715,7 @@ async function exportExecutiveDatasheet() {
     const nowD = new Date();
     const dateStr = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, "0")}-${String(nowD.getDate()).padStart(2, "0")}`;
     const rangeTag = fromDate || toDate ? `_${fromDate || "start"}_to_${toDate || "present"}` : "";
-    const filename = `KRUIZLY_Executive_Export${rangeTag}_${dateStr}.xlsx`;
+    const filename = `Kruzly_Executive_Export${rangeTag}_${dateStr}.xlsx`;
 
     if (typeof window.XLSX !== "undefined" && window.XLSX.utils) {
       const wb = window.XLSX.utils.book_new();
@@ -755,7 +760,7 @@ async function exportExecutiveDatasheet() {
       const downloadUrl = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = downloadUrl;
-      a.download = `KRUIZLY_Executive_Export${rangeTag}_${dateStr}.csv`;
+      a.download = `Kruzly_Executive_Export${rangeTag}_${dateStr}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -866,9 +871,9 @@ function renderBookingsTable() {
                   : "color: #4fd7ff;";
 
               const displayStatus = (b.status || "pending").replace(/_/g, " ").toUpperCase();
-              const isPickedUp = b.status === "active" || b.pickupStatus === "picked_up";
-              const isCompleted = b.status === "completed";
-              const isCancelled = b.status === "cancelled" || b.status === "rejected";
+              const isPickedUp = isBookingOnRoadNow(b);
+              const isCompleted = isBookingReturned(b);
+              const isCancelled = isBookingCancelledOrClosed(b);
 
               const rawTot = Number(b.finalAmount ?? b.totalAmount ?? 0);
               const rawDep = Number(b.securityDeposit ?? 0);
@@ -1149,9 +1154,9 @@ function initModals() {
       alert("Trip started and vehicle handover confirmed successfully!");
       try {
         if (typeof BroadcastChannel !== "undefined") {
-          new BroadcastChannel("kruizly_kpi_sync").postMessage({ type: "KPI_UPDATED", timestamp: Date.now() });
+          new BroadcastChannel("Kruzly_kpi_sync").postMessage({ type: "KPI_UPDATED", timestamp: Date.now() });
         }
-        localStorage.setItem("kruizly_kpi_last_sync", String(Date.now()));
+        localStorage.setItem("Kruzly_kpi_last_sync", String(Date.now()));
       } catch (_) {}
       closePickupModal();
       await loadAllExecutiveData();
@@ -1240,9 +1245,9 @@ function initModals() {
       alert("Vehicle return processed and trip marked Completed!");
       try {
         if (typeof BroadcastChannel !== "undefined") {
-          new BroadcastChannel("kruizly_kpi_sync").postMessage({ type: "KPI_UPDATED", timestamp: Date.now() });
+          new BroadcastChannel("Kruzly_kpi_sync").postMessage({ type: "KPI_UPDATED", timestamp: Date.now() });
         }
-        localStorage.setItem("kruizly_kpi_last_sync", String(Date.now()));
+        localStorage.setItem("Kruzly_kpi_last_sync", String(Date.now()));
       } catch (_) {}
       closeReturnModal();
       await loadAllExecutiveData();
@@ -1455,7 +1460,7 @@ async function openPaymentModal(payment) {
   if (title) title.textContent = `Payment Verification — #${payment.bookingNumber || payment.bookingId}`;
 
   const proofSource = payment.screenshotUrl || payment.screenshotMediaId || "";
-  const curStaffTok = localStorage.getItem("kruizly_token") || sessionStorage.getItem("kruizly_token") || "";
+  const curStaffTok = localStorage.getItem("Kruzly_token") || sessionStorage.getItem("Kruzly_token") || "";
   const screenshotSectionMarkup = proofSource
     ? `<div id="managerPaymentScreenshotPreview" style="min-height:140px;display:grid;place-items:center;color:var(--sub);border:1px solid rgba(255,255,255,0.12);border-radius:10px;background:#060a11;overflow:hidden;">Loading payment proof preview…</div>`
     : `<div style="padding: 20px; text-align: center; color: var(--sub); border: 1px dashed rgba(255,255,255,0.1); border-radius: 8px;">No screenshot receipt attached.</div>`;
@@ -2215,7 +2220,7 @@ function openBookingDetailModal(b) {
   }
 }
 
-window.addEventListener("kruizly:hubchange", async () => {
+window.addEventListener("Kruzly:hubchange", async () => {
   try { await loadAllExecutiveData(); } catch (error) { console.error("Hub context refresh failed:", error); }
 });
 

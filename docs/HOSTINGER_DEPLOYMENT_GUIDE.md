@@ -1,6 +1,6 @@
-﻿# Hostinger Deployment Guide — KRUIZLY Production Architecture
+﻿# Hostinger Deployment Guide — Kruzly Production Architecture
 
-This guide explains how to deploy KRUIZLY to Hostinger without Node.js, PM2, or any local computer dependencies.
+This guide explains how to deploy Kruzly to Hostinger without Node.js, PM2, or any local computer dependencies.
 
 ---
 
@@ -19,7 +19,7 @@ This guide explains how to deploy KRUIZLY to Hostinger without Node.js, PM2, or 
 
 ### Step 1: Create Hostinger MySQL Database
 1. Log in to Hostinger hPanel -> **Databases** -> **MySQL Databases**.
-2. Create a database (e.g. `u123456789_kruizly`) and user with a strong password.
+2. Create a database (e.g. `u123456789_Kruzly`) and user with a strong password.
 3. Open **phpMyAdmin** for this database.
 4. Click **Import** and upload `database/schema.sql`.
 5. Click **Import** and upload `database/seed_production.sql`.
@@ -37,8 +37,8 @@ In `api/config/config.php` (or by setting Hostinger PHP Environment Variables):
 ```php
 define('DB_HOST', 'localhost');
 define('DB_PORT', '3306');
-define('DB_NAME', 'u123456789_kruizly');
-define('DB_USER', 'u123456789_kruizly_user');
+define('DB_NAME', 'u123456789_Kruzly');
+define('DB_USER', 'u123456789_Kruzly_user');
 define('DB_PASS', 'YourActualPassword');
 ```
 
@@ -51,7 +51,7 @@ You should see:
 ```json
 {
   "success": true,
-  "service": "KRUIZLY PHP REST API",
+  "service": "Kruzly PHP REST API",
   "version": "2.0.0",
   "runtime": "PHP 8.x",
   "database": "connected"

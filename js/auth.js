@@ -1,7 +1,7 @@
 /**
  * js/auth.js
  * 
- * KRUIZLY Authentication using Firebase Auth SDK + Hostinger MySQL Synchronization.
+ * Kruzly Authentication using Firebase Auth SDK + Hostinger MySQL Synchronization.
  * Supports Email/Password, Google Sign-In, Password Reset, and Live Auth State.
  */
 
@@ -17,7 +17,7 @@ import {
   updateProfile
 } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-auth.js";
 
-import { api } from "./kruizly-api.js?v=20261001-v2";
+import { api } from "./Kruzly-api.js?v=20261001-v2";
 import { initDynamicNav } from "./nav-helper.js?v=20260921-v2";
 
 // ============================================================
@@ -25,7 +25,7 @@ import { initDynamicNav } from "./nav-helper.js?v=20260921-v2";
 // ============================================================
 
 export function getStoredUser() {
-  const stored = localStorage.getItem("kruizly_user");
+  const stored = localStorage.getItem("Kruzly_user");
   if (!stored) return null;
   try {
     return JSON.parse(stored);
@@ -36,15 +36,15 @@ export function getStoredUser() {
 
 export function setStoredUser(user) {
   if (!user) {
-    localStorage.removeItem("kruizly_user");
+    localStorage.removeItem("Kruzly_user");
   } else {
-    localStorage.setItem("kruizly_user", JSON.stringify(user));
+    localStorage.setItem("Kruzly_user", JSON.stringify(user));
   }
 }
 
 export function clearStoredUser() {
-  localStorage.removeItem("kruizly_user");
-  localStorage.removeItem("kruizly_tokens");
+  localStorage.removeItem("Kruzly_user");
+  localStorage.removeItem("Kruzly_tokens");
 }
 
 export function isAdminUser(user) {
@@ -53,8 +53,8 @@ export function isAdminUser(user) {
   if (role === "admin" || role === "super_admin") return true;
   const email = String(user.email || "").trim().toLowerCase();
   return [
-    "ayan@kruizly.com",
-    "admin@kruizly.com",
+    "ayan@Kruzly.com",
+    "admin@Kruzly.com",
     "ayanchougle@gmail.com",
     "carrentpedatabase@gmail.com",
     "currentpedatabase@gmail.com"
@@ -190,7 +190,7 @@ export async function login(email, password) {
   const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
   const user = credential.user;
 
-  const isAdmin = ["ayan@kruizly.com", "admin@kruizly.com", "carrentpedatabase@gmail.com"].includes((user.email || "").toLowerCase());
+  const isAdmin = ["ayan@Kruzly.com", "admin@Kruzly.com", "carrentpedatabase@gmail.com"].includes((user.email || "").toLowerCase());
   const initialUser = {
     uid: user.uid,
     id: user.uid,
@@ -265,7 +265,7 @@ export async function loginWithGoogle() {
   const result = await signInWithPopup(auth, provider);
   const user = result.user;
 
-  const isAdmin = ["ayan@kruizly.com", "admin@kruizly.com", "carrentpedatabase@gmail.com"].includes((user.email || "").toLowerCase());
+  const isAdmin = ["ayan@Kruzly.com", "admin@Kruzly.com", "carrentpedatabase@gmail.com"].includes((user.email || "").toLowerCase());
   const initialUser = {
     uid: user.uid,
     id: user.uid,
@@ -627,7 +627,7 @@ export function initAuthForms() {
     if (quickHubSelect) {
       api.get("/hubs?active=1").then((res) => {
         if (res?.success && Array.isArray(res.hubs) && res.hubs.length) {
-          const prevVal = quickHubSelect.value || localStorage.getItem("kruizly_selected_hub_id") || "";
+          const prevVal = quickHubSelect.value || localStorage.getItem("Kruzly_selected_hub_id") || "";
           quickHubSelect.innerHTML = '<option value="" style="background:#0d131f;color:#fff;">All Operating Hubs</option>' +
             res.hubs.map((h) => `<option value="${h.id}" style="background:#0d131f;color:#fff;" ${String(h.id) === String(prevVal) ? "selected" : ""}>${h.name}${h.city ? " (" + h.city + ")" : ""}</option>`).join("");
           if (prevVal && res.hubs.some((h) => String(h.id) === String(prevVal))) {
@@ -642,7 +642,7 @@ export function initAuthForms() {
       const d = document.getElementById("quickDrop")?.value;
       const hub = document.getElementById("quickHub")?.value;
       if (hub) {
-        try { localStorage.setItem("kruizly_selected_hub_id", String(hub)); } catch (_) {}
+        try { localStorage.setItem("Kruzly_selected_hub_id", String(hub)); } catch (_) {}
       }
       const params = new URLSearchParams();
       if (p && d) {
@@ -693,7 +693,7 @@ export function initAuthForms() {
 // Global Auth State Observer
 onAuthStateChanged(auth, async (user) => {
   if (user) {
-    const isAdmin = ["ayan@kruizly.com", "admin@kruizly.com", "carrentpedatabase@gmail.com"].includes((user.email || "").toLowerCase());
+    const isAdmin = ["ayan@Kruzly.com", "admin@Kruzly.com", "carrentpedatabase@gmail.com"].includes((user.email || "").toLowerCase());
     const initialUser = {
       uid: user.uid,
       id: user.uid,

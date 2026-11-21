@@ -72,7 +72,7 @@ class Auth {
 
         // Check POST, Cookie fallbacks
         if (!empty($_POST['idToken'])) $candidateTokens[] = trim((string)$_POST['idToken']);
-        if (!empty($_COOKIE['kruizly_token'])) $candidateTokens[] = trim((string)$_COOKIE['kruizly_token']);
+        if (!empty($_COOKIE['Kruzly_token'])) $candidateTokens[] = trim((string)$_COOKIE['Kruzly_token']);
         if (!empty($_COOKIE['token'])) $candidateTokens[] = trim((string)$_COOKIE['token']);
 
         $rawInput = @file_get_contents('php://input');
@@ -142,7 +142,7 @@ class Auth {
                 $elevatedRole = null;
                 if ($staffRecord && !empty($staffRecord['role'])) {
                     $elevatedRole = strtolower(trim((string)$staffRecord['role']));
-                } elseif (in_array($email, ['ayan@kruizly.com', 'admin@kruizly.com', 'ayanchougle@gmail.com', 'carrentpedatabase@gmail.com', 'currentpedatabase@gmail.com'], true)) {
+                } elseif (in_array($email, ['ayan@Kruzly.com', 'admin@Kruzly.com', 'ayanchougle@gmail.com', 'carrentpedatabase@gmail.com', 'currentpedatabase@gmail.com'], true)) {
                     $elevatedRole = 'super_admin';
                 } elseif ($user && in_array(strtolower((string)($user['role'] ?? '')), ['admin', 'super_admin', 'manager', 'executive', 'accountant'], true)) {
                     // Retain staff role already assigned in users table
@@ -169,8 +169,8 @@ class Auth {
 
                 // 3. Auto-provision in MySQL if new user
                 if (!$user) {
-                    $userEmail = !empty($email) ? $email : ($firebaseUid . '@kruizly.user');
-                    $userName = !empty($name) ? $name : 'KRUIZLY User';
+                    $userEmail = !empty($email) ? $email : ($firebaseUid . '@Kruzly.user');
+                    $userName = !empty($name) ? $name : 'Kruzly User';
 
                     try {
                         $maxRow = Database::fetchOne("SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM users");
@@ -217,8 +217,8 @@ class Auth {
                     $user = [
                         'id' => 0,
                         'firebase_uid' => $firebaseUid,
-                        'email' => $email ?: ($firebaseUid . '@kruizly.user'),
-                        'name' => $name ?: 'KRUIZLY User',
+                        'email' => $email ?: ($firebaseUid . '@Kruzly.user'),
+                        'name' => $name ?: 'Kruzly User',
                         'phone' => $phone,
                         'age' => null,
                         'role' => $initialRole,

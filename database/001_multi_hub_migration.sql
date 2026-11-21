@@ -51,8 +51,8 @@ ADD COLUMN `drop_hub_id` INT DEFAULT NULL AFTER `pickup_hub_id`;
 
 -- 6. Seed Operating Hubs: Gavson (Navi Mumbai) and Kandivali (Mumbai)
 INSERT INTO `hubs` (`id`, `name`, `code`, `city`, `state`, `country`, `address`, `contact_phone`, `contact_email`, `operating_hours`, `pickup_instructions`, `status`) VALUES
-(1, 'Gavson Business Park, Ghansoli', 'GAV-01', 'Navi Mumbai', 'Maharashtra', 'India', 'Gavson Business Park, Ghansoli, Navi Mumbai, Maharashtra 400701', '+91 91671 64547', 'support@kruizly.com', '24/7', 'Report to Gate 1 / Parking Bay A. Executive will hand over keys and inspect vehicle.', 'active'),
-(2, 'Kandivali Hub, Mumbai', 'KAND-01', 'Mumbai', 'Maharashtra', 'India', 'Kandivali West, Link Road, Mumbai, Maharashtra 400067', '+91 91671 64547', 'support@kruizly.com', '24/7', 'Report to Kruizly Kandivali Hub Counter. Vehicle inspection and key handoff available 24/7.', 'active')
+(1, 'Gavson Business Park, Ghansoli', 'GAV-01', 'Navi Mumbai', 'Maharashtra', 'India', 'Gavson Business Park, Ghansoli, Navi Mumbai, Maharashtra 400701', '+91 91671 64547', 'support@Kruzly.com', '24/7', 'Report to Gate 1 / Parking Bay A. Executive will hand over keys and inspect vehicle.', 'active'),
+(2, 'Kandivali Hub, Mumbai', 'KAND-01', 'Mumbai', 'Maharashtra', 'India', 'Kandivali West, Link Road, Mumbai, Maharashtra 400067', '+91 91671 64547', 'support@Kruzly.com', '24/7', 'Report to Kruzly Kandivali Hub Counter. Vehicle inspection and key handoff available 24/7.', 'active')
 ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `city` = VALUES(`city`), `address` = VALUES(`address`);
 
 -- 7. Map existing vehicles and bookings
@@ -67,7 +67,7 @@ INSERT INTO `vehicles` (
   `hub`, `hub_id`, `location`, `acquisition_type`, `owner_name`, `acquisition_date`, 
   `available`, `status`, `is_active_fleet`, `is_custom_fleet`, `gallery`
 ) VALUES
-(46, 'CAT-039', 'MH04KR0139', 'Toyota', 'Urban Cruiser Taisor', 2025, 'compact-suv', 'Automatic', 'Petrol', 5, 2, 3500.00, 146.00, 3000.00, 250, 12.00, 'Gavson Business Park, Ghansoli', 1, 'Gavson Business Park, Ghansoli', 'Fleet Catalog', 'Kruizly Fleet Host', '2026-01-01', 1, 'available', 0, 1, '["assets/fleet/Toyota Taisor.png"]')
+(46, 'CAT-039', 'MH04KR0139', 'Toyota', 'Urban Cruiser Taisor', 2025, 'compact-suv', 'Automatic', 'Petrol', 5, 2, 3500.00, 146.00, 3000.00, 250, 12.00, 'Gavson Business Park, Ghansoli', 1, 'Gavson Business Park, Ghansoli', 'Fleet Catalog', 'Kruzly Fleet Host', '2026-01-01', 1, 'available', 0, 1, '["assets/fleet/Toyota Taisor.png"]')
 ON DUPLICATE KEY UPDATE `hub_id` = 1;
 
 -- 9. Seed Kandivali Hub 2 Segment Fleet (15 Units)
@@ -79,25 +79,25 @@ INSERT INTO `vehicles` (
   `available`, `status`, `is_active_fleet`, `is_custom_fleet`, `gallery`
 ) VALUES
 -- 🔹 COMPACT & 5-SEATER SEGMENT
-(101, 'KND-001', 'MH02EX1001', 'Hyundai', 'Exter', 2025, 'compact-suv', 'Manual', 'Petrol + CNG', 5, 2, 2800.00, 117.00, 3000.00, 250, 12.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruizly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Hyundai Exter.png"]'),
-(102, 'KND-002', 'MH02SW1002', 'Maruti Suzuki', 'Swift VXI (O)', 2025, 'economy', 'Automatic', 'Petrol', 5, 2, 2600.00, 108.00, 3000.00, 250, 12.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruizly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Maruti Suzuki Swift.png"]'),
-(103, 'KND-003', 'MH02TG1003', 'Tata', 'Tigor', 2025, 'economy', 'Automatic', 'Petrol + CNG', 5, 2, 2600.00, 108.00, 3000.00, 250, 12.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruizly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Tigor.jpg"]'),
-(104, 'KND-004', 'MH02DZ1004', 'Maruti Suzuki', 'Dzire ZXI+ Sunroof', 2025, 'economy', 'Automatic', 'Petrol', 5, 2, 2800.00, 117.00, 3000.00, 250, 12.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruizly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Maruti Suzuki Dzire.png"]'),
-(105, 'KND-005', 'MH02AL1005', 'Tata', 'Altroz', 2025, 'economy', 'Manual', 'Petrol + CNG', 5, 2, 2600.00, 108.00, 3000.00, 250, 12.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruizly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Tata Altroz.png"]'),
-(106, 'KND-006', 'MH02SL1006', 'Kia', 'Seltos Sunroof', 2025, 'suv', 'Manual', 'Petrol', 5, 2, 4500.00, 188.00, 4000.00, 250, 16.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruizly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Seltos.png"]'),
+(101, 'KND-001', 'MH02EX1001', 'Hyundai', 'Exter', 2025, 'compact-suv', 'Manual', 'Petrol + CNG', 5, 2, 2800.00, 117.00, 3000.00, 250, 12.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruzly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Hyundai Exter.png"]'),
+(102, 'KND-002', 'MH02SW1002', 'Maruti Suzuki', 'Swift VXI (O)', 2025, 'economy', 'Automatic', 'Petrol', 5, 2, 2600.00, 108.00, 3000.00, 250, 12.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruzly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Maruti Suzuki Swift.png"]'),
+(103, 'KND-003', 'MH02TG1003', 'Tata', 'Tigor', 2025, 'economy', 'Automatic', 'Petrol + CNG', 5, 2, 2600.00, 108.00, 3000.00, 250, 12.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruzly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Tigor.jpg"]'),
+(104, 'KND-004', 'MH02DZ1004', 'Maruti Suzuki', 'Dzire ZXI+ Sunroof', 2025, 'economy', 'Automatic', 'Petrol', 5, 2, 2800.00, 117.00, 3000.00, 250, 12.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruzly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Maruti Suzuki Dzire.png"]'),
+(105, 'KND-005', 'MH02AL1005', 'Tata', 'Altroz', 2025, 'economy', 'Manual', 'Petrol + CNG', 5, 2, 2600.00, 108.00, 3000.00, 250, 12.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruzly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Tata Altroz.png"]'),
+(106, 'KND-006', 'MH02SL1006', 'Kia', 'Seltos Sunroof', 2025, 'suv', 'Manual', 'Petrol', 5, 2, 4500.00, 188.00, 4000.00, 250, 16.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruzly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Seltos.png"]'),
 
 -- 🔹 7 & 8-SEATER MPV SEGMENT
-(107, 'KND-007', 'MH02ER1007', 'Maruti Suzuki', 'Ertiga (2023 Unit)', 2023, 'mpv', 'Manual', 'Petrol + CNG', 7, 2, 3500.00, 146.00, 3500.00, 250, 14.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruizly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Maruti Suzuki Ertiga.png"]'),
-(108, 'KND-008', 'MH02ER1008', 'Maruti Suzuki', 'Ertiga (2025 Unit)', 2025, 'mpv', 'Manual', 'Petrol + CNG', 7, 2, 3800.00, 158.00, 3500.00, 250, 14.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruizly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Maruti Suzuki Ertiga.png"]'),
-(109, 'KND-009', 'MH02EH1009', 'Maruti Suzuki', 'Ertiga Hybrid', 2025, 'mpv', 'Automatic', 'Petrol', 7, 2, 4000.00, 167.00, 3500.00, 250, 14.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruizly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Maruti Suzuki Ertiga.png"]'),
-(110, 'KND-010', 'MH02CR1010', 'Kia', 'Carens', 2025, 'mpv', 'Manual', 'Diesel', 7, 2, 4500.00, 188.00, 4000.00, 250, 16.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruizly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Kia Carens.png"]'),
-(111, 'KND-011', 'MH02CR1011', 'Kia', 'Carens', 2025, 'mpv', 'Automatic', 'Petrol', 7, 2, 4800.00, 200.00, 4000.00, 250, 16.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruizly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Kia Carens.png"]'),
-(112, 'KND-012', 'MH02XO1012', 'Mahindra', '7XO', 2026, 'suv', 'AMT', 'Diesel', 7, 2, 9000.00, 375.00, 7000.00, 250, 28.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruizly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Mahindra 7XO.png"]'),
+(107, 'KND-007', 'MH02ER1007', 'Maruti Suzuki', 'Ertiga (2023 Unit)', 2023, 'mpv', 'Manual', 'Petrol + CNG', 7, 2, 3500.00, 146.00, 3500.00, 250, 14.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruzly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Maruti Suzuki Ertiga.png"]'),
+(108, 'KND-008', 'MH02ER1008', 'Maruti Suzuki', 'Ertiga (2025 Unit)', 2025, 'mpv', 'Manual', 'Petrol + CNG', 7, 2, 3800.00, 158.00, 3500.00, 250, 14.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruzly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Maruti Suzuki Ertiga.png"]'),
+(109, 'KND-009', 'MH02EH1009', 'Maruti Suzuki', 'Ertiga Hybrid', 2025, 'mpv', 'Automatic', 'Petrol', 7, 2, 4000.00, 167.00, 3500.00, 250, 14.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruzly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Maruti Suzuki Ertiga.png"]'),
+(110, 'KND-010', 'MH02CR1010', 'Kia', 'Carens', 2025, 'mpv', 'Manual', 'Diesel', 7, 2, 4500.00, 188.00, 4000.00, 250, 16.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruzly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Kia Carens.png"]'),
+(111, 'KND-011', 'MH02CR1011', 'Kia', 'Carens', 2025, 'mpv', 'Automatic', 'Petrol', 7, 2, 4800.00, 200.00, 4000.00, 250, 16.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruzly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Kia Carens.png"]'),
+(112, 'KND-012', 'MH02XO1012', 'Mahindra', '7XO', 2026, 'suv', 'AMT', 'Diesel', 7, 2, 9000.00, 375.00, 7000.00, 250, 28.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruzly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Mahindra 7XO.png"]'),
 
 -- 🔹 PREMIUM & LUXURY SEGMENT
-(113, 'KND-013', 'MH02CP1013', 'Jeep', 'Compass 4x4 Sunroof', 2024, 'suv', 'Automatic', 'Diesel', 5, 2, 6000.00, 250.00, 5000.00, 250, 18.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruizly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Jeep Compass.png"]'),
-(114, 'KND-014', 'MH02TR1014', 'Mahindra', 'Thar Roxx Sunroof', 2025, 'suv', 'Automatic', 'Diesel', 5, 2, 7000.00, 292.00, 5000.00, 250, 20.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruizly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/thar roxx.png"]'),
-(115, 'KND-015', 'MH02BM1015', 'BMW', 'M5 Modified Sunroof', 2022, 'luxury', 'Automatic', 'Diesel', 5, 2, 18000.00, 750.00, 15000.00, 250, 60.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Fleet Catalog', 'Kruizly Fleet Host', '2026-01-01', 1, 'available', 0, 1, '["assets/fleet/BMW.png"]')
+(113, 'KND-013', 'MH02CP1013', 'Jeep', 'Compass 4x4 Sunroof', 2024, 'suv', 'Automatic', 'Diesel', 5, 2, 6000.00, 250.00, 5000.00, 250, 18.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruzly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/Jeep Compass.png"]'),
+(114, 'KND-014', 'MH02TR1014', 'Mahindra', 'Thar Roxx Sunroof', 2025, 'suv', 'Automatic', 'Diesel', 5, 2, 7000.00, 292.00, 5000.00, 250, 20.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Partner', 'Kruzly Kandivali Host', '2026-08-01', 1, 'available', 1, 1, '["assets/fleet/thar roxx.png"]'),
+(115, 'KND-015', 'MH02BM1015', 'BMW', 'M5 Modified Sunroof', 2022, 'luxury', 'Automatic', 'Diesel', 5, 2, 18000.00, 750.00, 15000.00, 250, 60.00, 'Kandivali Hub, Mumbai', 2, 'Kandivali Hub, Mumbai', 'Fleet Catalog', 'Kruzly Fleet Host', '2026-01-01', 1, 'available', 0, 1, '["assets/fleet/BMW.png"]')
 ON DUPLICATE KEY UPDATE 
   `hub_id` = 2,
   `brand` = VALUES(`brand`),

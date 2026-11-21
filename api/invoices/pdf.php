@@ -39,7 +39,7 @@ try {
 
     header('Content-Type: application/pdf');
     header('Content-Length: ' . filesize($pdfPath));
-    header('Content-Disposition: inline; filename="KRUIZLY_Invoice_' . $booking['booking_number'] . '.pdf"');
+    header('Content-Disposition: inline; filename="Kruzly_Invoice_' . $booking['booking_number'] . '.pdf"');
     header('Cache-Control: private, max-age=3600');
 
     readfile($pdfPath);

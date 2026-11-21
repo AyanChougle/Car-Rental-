@@ -1,6 +1,6 @@
 # ARCHITECTURE_AUDIT.md — Phase 0
 
-Audited against the actual repository (`kruizly-css-fixes-updated.zip`), not a template.
+Audited against the actual repository (`Kruzly-css-fixes-updated.zip`), not a template.
 
 ## Current shape
 

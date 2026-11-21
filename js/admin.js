@@ -1,10 +1,10 @@
 // ============================================================================
-// KRUIZLY ADMIN DASHBOARD
+// Kruzly ADMIN DASHBOARD
 // Complete admin controller
 // ============================================================================
 
 import { auth } from "./firebase-init.js";
-import { api, API_BASE_URL } from "./kruizly-api.js?v=20261001-v2";
+import { api, API_BASE_URL } from "./Kruzly-api.js?v=20261001-v2";
 import {
   checkAuth,
   getCurrentUser,
@@ -21,6 +21,11 @@ import {
   fetchProtectedMediaPreview,
   revokeObjectUrlSafely,
 } from "./image-lightbox.js?v=20261112-v3";
+import {
+  computeUnifiedFleetAndTripSummary,
+  isBookingOnRoadNow,
+  isVehicleOnRoadNow,
+} from "./fleet-status.js?v=20261112-v4";
 
 let activeAdminPassbookObjectUrl = "";
 
@@ -620,7 +625,7 @@ function applyKpiStats() {
 
   const activeRentals = $("statActiveRentals");
   if (activeRentals)
-    activeRentals.textContent = eff.active_rentals || eff.on_road_count || 0;
+    activeRentals.textContent = eff.active_rentals ?? eff.on_road_fleet ?? eff.on_road_count ?? 0;
 
   const pendingDocs = $("statPendingDocs");
   if (pendingDocs) pendingDocs.textContent = eff.pending_docs || 0;
@@ -1272,7 +1277,7 @@ function getMasterCatalogVehicles() {
       priceDay: c.priceDay || 2500,
       priceHour: c.priceHour || 104,
       hub: c.location || "",
-      ownerName: "Kruizly Fleet Host",
+      ownerName: "Kruzly Fleet Host",
       acquisitionType: "Fleet Catalog",
       acquisitionDate: "2026-01-01",
       available: c.available !== 0 ? 1 : 0,
@@ -1367,7 +1372,7 @@ function renderAdminActiveFleetRoster(activeRegs, allVehicles) {
       resetBtn.disabled = true;
       resetBtn.textContent = "Resetting...";
       try {
-        try { localStorage.removeItem("kruizly_admin_active_regs"); } catch (_) {}
+        try { localStorage.removeItem("Kruzly_admin_active_regs"); } catch (_) {}
         await api.post("/vehicles/active-fleet.php", { action: "reset" });
         await loadFleetManagement();
       } catch (err) {
@@ -1435,7 +1440,7 @@ async function loadFleetManagement() {
     );
 
     try {
-      localStorage.removeItem("kruizly_admin_active_regs");
+      localStorage.removeItem("Kruzly_admin_active_regs");
     } catch (e) {}
 
     currentActiveFleetRegs = activeRegs;
@@ -1626,7 +1631,7 @@ function renderFleetManagementTable(vehicles = adminFleetVehicles, activeRegs = 
                   ${vehicle.rawReg && vehicle.rawReg !== "TBD" ? escapeHtml(vehicle.rawReg) : '<span style="color:var(--sub);font-weight:normal;font-style:italic;font-family:sans-serif;">—</span>'}
                 </td>
                 <td style="padding:12px;">
-                  <span style="color:#ffffff;font-weight:600;">${escapeHtml(vehicle.ownerName || "Kruizly Fleet")}</span>
+                  <span style="color:#ffffff;font-weight:600;">${escapeHtml(vehicle.ownerName || "Kruzly Fleet")}</span>
                   <br><small style="color:var(--sub);font-size:11px;">${escapeHtml(vehicle.acquisitionType || "Partner")} · ${escapeHtml(vehicle.hub || "Unassigned Hub")}</small>
                 </td>
                 <td style="padding:12px;">
@@ -1744,7 +1749,7 @@ function renderFleetManagementTable(vehicles = adminFleetVehicles, activeRegs = 
           activeList = Array.from(
             new Set(activeList.map((r) => normalizeActivePlate(r)))
           );
-          try { localStorage.removeItem("kruizly_admin_active_regs"); } catch (_) {}
+          try { localStorage.removeItem("Kruzly_admin_active_regs"); } catch (_) {}
 
           await api.post("/vehicles/active-fleet.php", {
             action: checkbox.checked ? "add" : "remove",
@@ -1786,7 +1791,7 @@ function renderFleetManagementTable(vehicles = adminFleetVehicles, activeRegs = 
           activeList = Array.from(
             new Set(activeList.map((r) => normalizeActivePlate(r)))
           );
-          try { localStorage.removeItem("kruizly_admin_active_regs"); } catch (_) {}
+          try { localStorage.removeItem("Kruzly_admin_active_regs"); } catch (_) {}
 
           await api.post("/vehicles/active-fleet.php", {
             action: isCurrentlyActive ? "remove" : "add",
@@ -2036,8 +2041,8 @@ const DEFAULT_COUPONS = [
     status: "active",
   },
   {
-    id: "KRUIZLY10",
-    code: "KRUIZLY10",
+    id: "Kruzly10",
+    code: "Kruzly10",
     type: "percent",
     val: 10,
     label: "10% Off Rental",
@@ -2045,8 +2050,8 @@ const DEFAULT_COUPONS = [
     status: "active",
   },
   {
-    id: "KRUIZLY20",
-    code: "KRUIZLY20",
+    id: "Kruzly20",
+    code: "Kruzly20",
     type: "percent",
     val: 20,
     label: "20% Off Rental",
@@ -2425,7 +2430,7 @@ async function runAdminDatabaseExport(triggerBtn) {
     const nowD = new Date();
     const dateStr = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, "0")}-${String(nowD.getDate()).padStart(2, "0")}`;
     const rangeTag = fromDate || toDate ? `_${fromDate || "start"}_to_${toDate || "present"}` : "";
-    const filename = `KRUIZLY_Database_Export${rangeTag}_${dateStr}.xlsx`;
+    const filename = `Kruzly_Database_Export${rangeTag}_${dateStr}.xlsx`;
 
     if (typeof window.XLSX !== "undefined" && window.XLSX.utils) {
       const wb = window.XLSX.utils.book_new();
@@ -2472,7 +2477,7 @@ async function runAdminDatabaseExport(triggerBtn) {
       const downloadUrl = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = downloadUrl;
-      a.download = `KRUIZLY_Database_Export${rangeTag}_${dateStr}.csv`;
+      a.download = `Kruzly_Database_Export${rangeTag}_${dateStr}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -6580,9 +6585,9 @@ function initialisePaymentModal() {
 
         try {
           if (typeof BroadcastChannel !== "undefined") {
-            new BroadcastChannel("kruizly_kpi_sync").postMessage({ type: "KPI_UPDATED", timestamp: Date.now() });
+            new BroadcastChannel("Kruzly_kpi_sync").postMessage({ type: "KPI_UPDATED", timestamp: Date.now() });
           }
-          localStorage.setItem("kruizly_kpi_last_sync", String(Date.now()));
+          localStorage.setItem("Kruzly_kpi_last_sync", String(Date.now()));
         } catch (_) {}
 
         const notif = verifyRes?.notification;
@@ -6677,9 +6682,9 @@ function initialisePaymentModal() {
 
         try {
           if (typeof BroadcastChannel !== "undefined") {
-            new BroadcastChannel("kruizly_kpi_sync").postMessage({ type: "KPI_UPDATED", timestamp: Date.now() });
+            new BroadcastChannel("Kruzly_kpi_sync").postMessage({ type: "KPI_UPDATED", timestamp: Date.now() });
           }
-          localStorage.setItem("kruizly_kpi_last_sync", String(Date.now()));
+          localStorage.setItem("Kruzly_kpi_last_sync", String(Date.now()));
         } catch (_) {}
       } catch (error) {
         console.error("PAYMENT REJECTION ERROR:", error);
@@ -7144,84 +7149,23 @@ function updateRevenueStats() {
       : typeof getEffectiveFleetVehicles === "function"
         ? getEffectiveFleetVehicles()
         : [];
-  const totFleetNum = Number(
-    effKpi?.total_fleet ?? effKpi?.fleet_count ?? fleetList.length ?? 0,
-  );
   const nowMs = Date.now();
-  const onRoadCount = bookingsData.filter((b) => {
-    const s = String(b.status || "").toLowerCase();
-    if (s === "completed" || s === "cancelled" || s === "rejected")
-      return false;
+  const fleetSummary = computeUnifiedFleetAndTripSummary({
+    rosterVehicles: fleetList,
+    bookings: bookingsData,
+    serverKpi: effKpi,
+    nowMs,
+  });
 
-    // Returned or completed trips are back in yard
-    let insp = b.returnInspection || b.return_inspection;
-    if (typeof insp === "string") {
-      try { insp = JSON.parse(insp); } catch (e) { insp = {}; }
-    }
-    if (!insp || typeof insp !== "object") insp = {};
-
-    const hasReturned = Boolean(
-      b.returnOdometer ||
-        b.return_odometer ||
-        b.endOdometer ||
-        b.end_odometer ||
-        b.completedAt ||
-        b.returnedAt ||
-        insp.returnOdometer ||
-        insp.endOdometer ||
-        insp.returnAt ||
-        insp.returnedAt ||
-        insp.returnStatus === 'returned' ||
-        s === 'completed' ||
-        s === 'returned',
-    );
-    if (hasReturned) return false;
-
-    const pMs = b.pickupDate ? new Date(b.pickupDate).getTime() : 0;
-    const dMs = b.dropDate ? new Date(b.dropDate).getTime() : 0;
-    const endWindow = dMs ? dMs + 24 * 60 * 60 * 1000 : 0;
-
-    const hasHandover = Boolean(
-      b.pickupAt ||
-        b.pickup_at ||
-        b.startOdometer ||
-        b.start_odometer ||
-        insp.pickupOdometer ||
-        insp.pickupAt ||
-        insp.pickupStatus === 'picked_up' ||
-        s === "in_trip" ||
-        s === "ongoing",
-    );
-
-    if (s === "in_trip" || s === "ongoing") return true;
-    if (hasHandover) {
-      if (s === "active" || s === "started") return true;
-      if (endWindow && nowMs > endWindow + 7 * 24 * 60 * 60 * 1000) return false;
-      return true;
-    }
-    if (s === "active" || s === "started") {
-      if (pMs && nowMs < pMs) return false;
-      if (endWindow && nowMs > endWindow) return false;
-      return true;
-    }
-    return false;
-  }).length;
-
-  const onRoadNum = Math.min(
-    totFleetNum,
-    effKpi?.on_road_fleet !== undefined
-      ? Number(effKpi.on_road_fleet)
-      : onRoadCount,
-  );
-  const yardNum = Math.max(0, totFleetNum - onRoadNum);
-  const rate =
-    totFleetNum > 0
-      ? Math.min(100, Math.max(0, Math.round((onRoadNum / totFleetNum) * 100)))
-      : 0;
+  const totFleetNum = fleetSummary.totalFleet;
+  const onRoadNum = fleetSummary.onTripFleetCount;
+  const activeRentalsCount = fleetSummary.activeTripsCount;
+  const yardNum = fleetSummary.inYardFleetCount;
+  const rate = fleetSummary.utilizationPct;
 
   if (totalFleetEl) totalFleetEl.textContent = String(totFleetNum);
   if (onRoadFleetEl) onRoadFleetEl.textContent = String(onRoadNum);
-  if (activeRentalsEl) activeRentalsEl.textContent = String(onRoadNum);
+  if (activeRentalsEl) activeRentalsEl.textContent = String(activeRentalsCount);
   if (availableFleetEl) availableFleetEl.textContent = String(yardNum);
   if (utilizationEl) utilizationEl.textContent = `${rate}%`;
 
@@ -7257,8 +7201,8 @@ function updateRevenueStats() {
 // pattern as profile.js's getPrivateMediaBlobUrl().
 // ============================================================================
 
-const MEDIA_SERVER_URL = window.__KRUIZLY_API_URL__
-  ? window.__KRUIZLY_API_URL__.replace(/\/api$/, "")
+const MEDIA_SERVER_URL = window.__Kruzly_API_URL__
+  ? window.__Kruzly_API_URL__.replace(/\/api$/, "")
   : window.location.origin;
 
 const hostPhotoCache = new Map(); // carId -> loaded [{ id, mimeType, originalName, blobUrl }]
@@ -9694,7 +9638,7 @@ function openAdminEditBookingModal(booking) {
         norm.paymentRejectionReason ||
         "Verification / Payment unverified";
       waMsg = encodeURIComponent(
-        `❌ *KRUIZLY BOOKING CANCELLED*\n\n` +
+        `❌ *Kruzly BOOKING CANCELLED*\n\n` +
           `Dear *${norm.customerName || "Valued Customer"}*,\n` +
           `We regret to inform you that your rental reservation has been *CANCELLED*. ❌\n\n` +
           `📋 *Booking ID:* #${norm.bookingNumber || norm.id}\n` +
@@ -9706,7 +9650,7 @@ function openAdminEditBookingModal(booking) {
           `❌ *Status:* Booking Cancelled\n` +
           `📝 *Reason:* ${reason}\n\n` +
           `If you have questions or would like to re-book, please contact our support team at +91 91671 64547.\n` +
-          `Thank you for your interest in KRUIZLY.`,
+          `Thank you for your interest in Kruzly.`,
       );
     } else {
       waBtn.innerHTML = `
@@ -9717,7 +9661,7 @@ function openAdminEditBookingModal(booking) {
       waBtn.style.color = "#25d366";
 
       waMsg = encodeURIComponent(
-        `🎉 *KRUIZLY BOOKING APPROVED & CONFIRMED!*\n\n` +
+        `🎉 *Kruzly BOOKING APPROVED & CONFIRMED!*\n\n` +
           `Dear *${norm.customerName || "Valued Customer"}*,\n` +
           `Your rental reservation has been officially approved! 🚗💨\n\n` +
           `📋 *Booking ID:* #${norm.bookingNumber || norm.id}\n` +
@@ -9729,7 +9673,7 @@ function openAdminEditBookingModal(booking) {
           `✅ *Status:* Confirmed & Approved\n\n` +
           `📍 *Pickup:* ${escapeHtml(booking.pickup_hub_name || booking.pickup_hub || "Hub to be confirmed")}\n` +
           `Please carry your original Driving License & Aadhaar Card.\n\n` +
-          `Need help? Call +91 91671 64547. Thank you for choosing KRUIZLY!`,
+          `Need help? Call +91 91671 64547. Thank you for choosing Kruzly!`,
       );
     }
     waBtn.href = `https://wa.me/${phoneWithCountry || "919167164547"}?text=${waMsg}`;
@@ -9892,7 +9836,7 @@ window.addEventListener("unhandledrejection", (event) => {
   console.error("ADMIN PROMISE ERROR:", event.reason);
 });
 
-console.log("KRUIZLY Admin JS loaded successfully.");
+console.log("Kruzly Admin JS loaded successfully.");
 // Add Customer Analytics calculation and render functions in js/admin.js
 
 let custFilterFromDate = null;
@@ -10731,7 +10675,7 @@ if (typeof document !== "undefined") {
 // ==========================================
 
 let globalHubsList = [];
-const HUB_STORAGE_KEY = "kruizly_selected_hub_id";
+const HUB_STORAGE_KEY = "Kruzly_selected_hub_id";
 
 async function adminAuthHeaders() {
   const token = await getAuthToken();
@@ -10848,7 +10792,7 @@ function renderHubsTable() {
       setSelectedHubId(btn.dataset.hubSelect);
       populateHubDropdowns();
       renderSelectedHubContext();
-      if (window.KRUIZLYHubContext) window.KRUIZLYHubContext.render();
+      if (window.KruzlyHubContext) window.KruzlyHubContext.render();
     }),
   );
   tbody.querySelectorAll("[data-hub-edit]").forEach((btn) =>
@@ -11054,7 +10998,7 @@ async function handleHubSubmit(event) {
   }
 }
 
-window.addEventListener("kruizly:hubchange", async (event) => {
+window.addEventListener("Kruzly:hubchange", async (event) => {
   if (!document.getElementById("adminContent")) return;
   const id = event?.detail?.hubId ? String(event.detail.hubId) : "";
   setSelectedHubId(id);
@@ -11092,7 +11036,7 @@ if (typeof window !== "undefined") {
 if (typeof window !== "undefined") {
   if (typeof BroadcastChannel !== "undefined") {
     try {
-      const kpiSyncChannel = new BroadcastChannel("kruizly_kpi_sync");
+      const kpiSyncChannel = new BroadcastChannel("Kruzly_kpi_sync");
       kpiSyncChannel.onmessage = (event) => {
         if (event?.data?.type === "KPI_UPDATED" || event?.data?.event === "kpi_updated") {
           if (typeof loadKpiStats === "function") loadKpiStats();
@@ -11102,7 +11046,7 @@ if (typeof window !== "undefined") {
     } catch (_) {}
   }
   window.addEventListener("storage", (e) => {
-    if (e.key === "kruizly_kpi_last_sync") {
+    if (e.key === "Kruzly_kpi_last_sync") {
       if (typeof loadKpiStats === "function") loadKpiStats();
       if (typeof loadBookings === "function") loadBookings();
     }

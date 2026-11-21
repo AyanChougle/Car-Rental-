@@ -1,5 +1,5 @@
 /* =========================================================
-   KRUIZLY MASTER COMPONENT SYSTEM (css/components.css)
+   Kruzly MASTER COMPONENT SYSTEM (css/components.css)
    Floating Navbar | Buttons | Form Inputs | Glass Cards | Footer
    STRICTLY ZERO GRADIENTS | UNIFIED CYAN ACCENT
    ========================================================= */
@@ -943,7 +943,7 @@ input[type="file"]::file-selector-button:hover {
 }
 
 /* =========================================================
-   UNIVERSAL KRUIZLY CUSTOM DROPDOWN (Zero OS Defaults)
+   UNIVERSAL Kruzly CUSTOM DROPDOWN (Zero OS Defaults)
    ========================================================= */
 .kr-custom-dd {
   position: relative;

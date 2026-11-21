@@ -2,7 +2,7 @@
 /**
  * api/services/InvoicePdfService.php
  * 
- * Standalone Pure PHP PDF Invoice Generator for KRUIZLY.
+ * Standalone Pure PHP PDF Invoice Generator for Kruzly.
  * Creates standard PDF documents without external binaries or node dependencies.
  */
 
@@ -60,7 +60,7 @@ class InvoicePdfService {
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'issued', ?)",
                 [
                     $invoiceId, $invoiceNumber, $booking['booking_id'], $booking['user_id'], $booking['firebase_uid'],
-                    $booking['user_name'] ?: 'Customer', $booking['user_email'] ?: 'customer@kruizly.com', $booking['user_phone'],
+                    $booking['user_name'] ?: 'Customer', $booking['user_email'] ?: 'customer@Kruzly.com', $booking['user_phone'],
                     $booking['vehicle_name'], $booking['vehicle_reg'], $booking['pickup_date'], $booking['drop_date'], $booking['duration'],
                     $fin['base_rental'], $fin['coupon_discount'], 0.00, $fin['security_deposit'],
                     $total, $advance, $balance, $pdfPath
@@ -99,9 +99,9 @@ class InvoicePdfService {
 
         // Construct PostScript-like pure PDF 1.4 document
         $lines = [
-            "BT /F1 20 Tf 50 780 Td (KRUIZLY CAR RENTALS) Tj ET",
+            "BT /F1 20 Tf 50 780 Td (Kruzly CAR RENTALS) Tj ET",
             "BT /F2 10 Tf 50 765 Td (Premium Self-Drive Car Rental Service) Tj ET",
-            "BT /F2 9 Tf 50 750 Td (Gavson Business Park, Ghansoli, Navi Mumbai | support@kruizly.com) Tj ET",
+            "BT /F2 9 Tf 50 750 Td (Gavson Business Park, Ghansoli, Navi Mumbai | support@Kruzly.com) Tj ET",
             "0.2 g 50 735 500 1 re f 0 g", // Horizontal rule
 
             "BT /F1 14 Tf 50 710 Td (TAX INVOICE / RENTAL RECEIPT) Tj ET",
@@ -156,7 +156,7 @@ class InvoicePdfService {
 
             // Footer
             "0.8 g 50 120 500 0.5 re f 0 g",
-            "BT /F2 8 Tf 50 100 Td (Thank you for choosing KRUIZLY! For roadside assistance call +91 91671 64547 or email support@kruizly.com) Tj ET",
+            "BT /F2 8 Tf 50 100 Td (Thank you for choosing Kruzly! For roadside assistance call +91 91671 64547 or email support@Kruzly.com) Tj ET",
             "BT /F2 8 Tf 50 85 Td (This is a computer-generated invoice and does not require a physical signature.) Tj ET"
         ];
 

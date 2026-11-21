@@ -1,4 +1,4 @@
-import { api } from "./kruizly-api.js?v=20261001-v2";
+import { api } from "./Kruzly-api.js?v=20261001-v2";
 import "./nav-helper.js?v=20260930-v5";
 
 // Fleet page: card rendering, searching, filtering,
@@ -404,8 +404,8 @@ function applyFilters() {
       if (cardHubId) {
         matchesHub = cardHubId === String(selectedHub);
       } else {
-        const dbHub = Array.isArray(window.KRUIZLY_HUBS)
-          ? window.KRUIZLY_HUBS.find((h) => String(h.id) === String(selectedHub))
+        const dbHub = Array.isArray(window.Kruzly_HUBS)
+          ? window.Kruzly_HUBS.find((h) => String(h.id) === String(selectedHub))
           : null;
         if (dbHub) {
           const hubTokens = [dbHub.name, dbHub.city, dbHub.code]
@@ -604,7 +604,7 @@ function resetAllFilters() {
   const allHubRadio = document.querySelector('input[name="filterHub"][value=""]');
   if (allHubRadio) allHubRadio.checked = true;
   if (search) search.value = "";
-  try { localStorage.removeItem("kruizly_selected_hub_id"); } catch (_) {}
+  try { localStorage.removeItem("Kruzly_selected_hub_id"); } catch (_) {}
   applyFilters();
 }
 
@@ -707,11 +707,11 @@ async function applyFleetAvailabilityOverrides() {
     ]);
 
     if (hubsRes.status === "fulfilled" && hubsRes.value?.success && Array.isArray(hubsRes.value.hubs)) {
-      window.KRUIZLY_HUBS = hubsRes.value.hubs;
+      window.Kruzly_HUBS = hubsRes.value.hubs;
       const hubOptionsWrap = document.getElementById("fleetHubFilterOptions");
       if (hubOptionsWrap) {
         const urlParams = new URLSearchParams(window.location.search);
-        const urlHub = urlParams.get("hub") || localStorage.getItem("kruizly_selected_hub_id") || "";
+        const urlHub = urlParams.get("hub") || localStorage.getItem("Kruzly_selected_hub_id") || "";
         hubOptionsWrap.innerHTML = `
           <label class="filter-check-row">
             <input type="radio" class="filter-check-input" name="filterHub" value="" ${!urlHub ? "checked" : ""} />
@@ -729,7 +729,7 @@ async function applyFleetAvailabilityOverrides() {
         hubOptionsWrap.querySelectorAll('input[name="filterHub"]').forEach((radio) => {
           radio.addEventListener("change", () => {
             if (radio.value) {
-              try { localStorage.setItem("kruizly_selected_hub_id", String(radio.value)); } catch (_) {}
+              try { localStorage.setItem("Kruzly_selected_hub_id", String(radio.value)); } catch (_) {}
             }
             applyFilters();
           });
@@ -766,7 +766,7 @@ applyFleetAvailabilityOverrides().then(() => {
   applyFilters();
 });
 
-window.addEventListener("kruizly:hubchange", (e) => {
+window.addEventListener("Kruzly:hubchange", (e) => {
   const hubId = e?.detail?.hubId;
   const radio = document.querySelector(`input[name="filterHub"][value="${hubId || ''}"]`);
   if (radio) {

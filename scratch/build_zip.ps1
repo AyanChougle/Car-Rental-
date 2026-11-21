@@ -1,4 +1,4 @@
-$tempDir = Join-Path $env:TEMP ('kruizly_pkg_' + [Guid]::NewGuid().ToString())
+$tempDir = Join-Path $env:TEMP ('Kruzly_pkg_' + [Guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path $tempDir | Out-Null
 
 $files = @(
@@ -18,7 +18,7 @@ $files = @(
     'js/booking-calculator.js',
     'js/executive.js',
     'js/image-lightbox.js',
-    'js/kruizly-api.js',
+    'js/Kruzly-api.js',
     'api/config/config.php',
     'api/config/database.php',
     'api/middleware/auth.php',
@@ -42,7 +42,7 @@ foreach ($f in $files) {
     Write-Host "Copied $f"
 }
 
-$zipOut = 'D:\AYAN\Car-Rental-\kruizly_partner_and_kpi_sync.zip'
+$zipOut = 'D:\AYAN\Car-Rental-\Kruzly_partner_and_kpi_sync.zip'
 if (Test-Path $zipOut) { Remove-Item $zipOut -Force }
 
 Compress-Archive -Path (Join-Path $tempDir '*') -DestinationPath $zipOut -Force

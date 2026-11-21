@@ -1,5 +1,5 @@
 import { checkAuth, getCurrentUser } from "./auth.js?v=20260917-v1";
-import { api } from "./kruizly-api.js?v=20261001-v2";
+import { api } from "./Kruzly-api.js?v=20261001-v2";
 import "./nav-helper.js?v=20260928-v2";
 
 import {
@@ -60,7 +60,7 @@ function bookingCard(b, isLive) {
     className: "",
   };
 
-  const vehicleName = b.vehicleName || "KRUIZLY Rental Vehicle";
+  const vehicleName = b.vehicleName || "Kruzly Rental Vehicle";
   const vehicleCategory = b.vehicleCategory || "Sedan";
 
   const pickupFormatted = formatHumanDateTime(b.pickupDate);
@@ -99,7 +99,7 @@ function bookingCard(b, isLive) {
   let waMsgContent = "";
   if (isCancelledOrRejected) {
     waMsgContent =
-      `❌ *KRUIZLY BOOKING CANCELLED*\n\n` +
+      `❌ *Kruzly BOOKING CANCELLED*\n\n` +
       `Booking ID: #${bId}\n` +
       `Vehicle: ${vehicleName} (${vehicleCategory})\n` +
       `Pickup Date & Time: ${pickupFormatted}\n` +
@@ -111,7 +111,7 @@ function bookingCard(b, isLive) {
       `Kindly assist me regarding this cancellation.`;
   } else {
     waMsgContent =
-      `🎉 *KRUIZLY BOOKING CONFIRMATION*\n\n` +
+      `🎉 *Kruzly BOOKING CONFIRMATION*\n\n` +
       `Booking ID: #${bId}\n` +
       `Vehicle: ${vehicleName} (${vehicleCategory})\n` +
       `Pickup Date & Time: ${pickupFormatted}\n` +

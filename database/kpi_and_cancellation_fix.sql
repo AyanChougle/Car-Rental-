@@ -1,5 +1,5 @@
 -- ============================================================================
--- KRUIZLY PRODUCTION SQL MIGRATION: KPI METRICS & CANCELLATION PURGE
+-- Kruzly PRODUCTION SQL MIGRATION: KPI METRICS & CANCELLATION PURGE
 -- Run this script via phpMyAdmin or MySQL CLI on Hostinger database
 -- ============================================================================
 

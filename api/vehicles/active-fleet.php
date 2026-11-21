@@ -1,6 +1,6 @@
 <?php
 /**
- * KRUIZLY - Active Fleet Roster API
+ * Kruzly - Active Fleet Roster API
  * Manages the custom manager-selected active fleet roster for display & booking.
  * GET  /api/vehicles/active-fleet.php -> returns active fleet roster + all vehicles
  * POST /api/vehicles/active-fleet.php -> update active fleet roster (add/remove/toggle/reset/set)

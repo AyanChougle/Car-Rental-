@@ -23,7 +23,7 @@ if (!$isHost && !$isStaff) {
 
 function buildMediaUrl(?string $id): ?string {
     if (!$id || trim($id) === '') return null;
-    return "https://kruizly.com/api/media/file.php?id=" . urlencode(trim($id));
+    return "https://Kruzly.com/api/media/file.php?id=" . urlencode(trim($id));
 }
 
 function bankMask(string $n): string {

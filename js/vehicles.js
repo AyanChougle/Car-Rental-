@@ -1,4 +1,4 @@
-// Fleet catalog, generated from official Kruizly Excel Fleet Master
+// Fleet catalog, generated from official Kruzly Excel Fleet Master
 // Categories: economy (sedans & hatchbacks), suv, mpv, luxury.
 // All driver rates: ₹2,000 / day.
 // Loaded as a plain classic script (no bundler) so fleet.js, booking.js,
@@ -13,9 +13,9 @@ window.fleetLoadError = null;
 
 async function loadGlobalFleet() {
   try {
-    const hubId = (typeof localStorage !== "undefined" && localStorage.getItem("kruizly_selected_hub_id")) || "";
+    const hubId = (typeof localStorage !== "undefined" && localStorage.getItem("Kruzly_selected_hub_id")) || "";
     const isLocal = typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
-    const apiBase = (typeof localStorage !== "undefined" && localStorage.getItem("kruizly_api_url")) || (isLocal ? "https://kruizly.com/api" : "/api");
+    const apiBase = (typeof localStorage !== "undefined" && localStorage.getItem("Kruzly_api_url")) || (isLocal ? "https://Kruzly.com/api" : "/api");
     const url = apiBase + "/vehicles" + (hubId ? "?hub_id=" + encodeURIComponent(hubId) : "");
     const res = await fetch(url);
     const json = await res.json().catch(() => null);

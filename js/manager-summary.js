@@ -5,7 +5,7 @@ import {
   isAdminUser,
   isExecutiveUser,
 } from "./auth.js?v=20260908-v5";
-import { api } from "./kruizly-api.js?v=20261001-v2";
+import { api } from "./Kruzly-api.js?v=20261001-v2";
 import "./nav-helper.js?v=20260928-v2";
 import {
   isBookingOnRoadNow,
@@ -17,7 +17,7 @@ import {
 } from "./fleet-status.js?v=20261112-v4";
 
 /* ============================================================
-   KRUIZLY MANAGER SUMMARY DASHBOARD
+   Kruzly MANAGER SUMMARY DASHBOARD
    Read-only business analytics, revenue tracking, and fleet performance
    ============================================================ */
 
@@ -45,12 +45,12 @@ let cachedSortedBookings = [];
 let serverKpiStats = null;
 
 /*
- * KRUIZLY FINANCIAL KPI BASELINE
+ * Kruzly FINANCIAL KPI BASELINE
  * Historical closed accounting periods: July 2026 (50,540) & August 2026 (281,857)
  * September 2026 initial verified baseline: 143,816
  * Subsequent bookings and months are auto-fetched and computed dynamically from MySQL database.
  */
-export const KRUIZLY_BASE_KPI_REVENUE = Object.freeze({});
+export const Kruzly_BASE_KPI_REVENUE = Object.freeze({});
 
 // FLEET STATUS & SCOPE FILTER STATE
 let fleetStatusFilter = "all"; // "all" | "on_trip" | "in_yard" | "scheduled_pickup" | "scheduled_return"
@@ -338,7 +338,7 @@ function isVerifiedRevenue(b) {
 }
 
 function bookingAmount(b) {
-  if (!b) return 0;
+  if (!b || isBookingCancelled(b)) return 0;
   // Prefer unified server Financial Engine DTO fields (net of refunds, excludes refundable security deposit)
   if (b.netRentalRevenue !== undefined && b.netRentalRevenue !== null && b.netRentalRevenue !== "") {
     return Math.max(0, Number(b.netRentalRevenue) || 0);
@@ -804,15 +804,40 @@ function renderDashboard() {
     kpiTotalRevenueEl.textContent = formatINR(totalRevenue);
 
   // Operational Fleet Status (Unified On-Road / In-Yard engine: only On-Road vehicles count as Active Trips; Yard vehicles are Non-Active)
-  const unifiedFleetSummary = computeUnifiedFleetAndTripSummary({
-    rosterVehicles: activeFleetsRoster,
-    allVehicles: rawVehicles,
-    bookings: rawBookings,
-    serverKpi: serverKpiStats?.effective || null,
+  const currentScopeRoster =
+    fleetScope === "all"
+      ? [...activeFleetsRoster, ...OTHER_CATALOG_FLEETS]
+      : [...activeFleetsRoster];
+
+  let dynamicOnTripCount = 0;
+  let dynamicInYardCount = 0;
+  let dynamicPickupCount = 0;
+  let dynamicReturnCount = 0;
+
+  currentScopeRoster.forEach((f) => {
+    const status = getFleetLiveStatusInfo(f, rawBookings);
+    if (status.isOnTrip) dynamicOnTripCount++;
+    if (status.isInYard) dynamicInYardCount++;
+    if (status.hasScheduledPickup) dynamicPickupCount++;
+    if (status.hasScheduledReturn) dynamicReturnCount++;
   });
-  const onTripFleetCount = unifiedFleetSummary.onTripFleetCount;
-  const inYardFleetCount = unifiedFleetSummary.inYardFleetCount;
-  const activeTripsCount = unifiedFleetSummary.activeTripsCount;
+
+  const onTripFleetCount = dynamicOnTripCount;
+  const inYardFleetCount = dynamicInYardCount;
+  const activeTripsCount = dynamicOnTripCount; // Core Invariant: Active Trips strictly matches On-Road Fleets
+
+  const activeFleetCount = currentScopeRoster.length || activeFleetsRoster.length;
+  const dynamicOccupancyPct = activeFleetCount > 0
+    ? Math.min(100, Math.round((onTripFleetCount / activeFleetCount) * 100))
+    : 0;
+
+  const unifiedFleetSummary = {
+    totalFleet: activeFleetCount,
+    onTripFleetCount,
+    inYardFleetCount,
+    activeTripsCount,
+    utilizationPct: dynamicOccupancyPct,
+  };
 
   // KPI 2: ACTIVE TRIPS (Strictly matches On-Road Fleets count; Yard fleets are Non-Active)
   const kpiActiveTripsEl = document.getElementById("kpiActiveTrips");
@@ -888,8 +913,6 @@ function renderDashboard() {
 
   // KPI 6: AVERAGE OCCUPANCY (%)
   // Formula: currently on-trip fleet count / total active roster fleet count * 100 (clamped <= 100%, no hardcoded fallback)
-  const activeFleetCount =
-    unifiedFleetSummary.totalFleet || activeFleetsRoster.length;
   const occupancyPct = selectedMonthKpi
     ? Math.min(100, Math.max(0, Number(selectedMonthKpi.occupancy_pct || 0)))
     : unifiedFleetSummary.utilizationPct;
@@ -931,12 +954,6 @@ function renderDashboard() {
      FLEET PERFORMANCE TABLE CALCULATIONS
      ============================================================ */
 
-  // Determine current scope roster based on fleetScope: Current 7 vs All 38
-  const currentScopeRoster =
-    fleetScope === "all"
-      ? [...activeFleetsRoster, ...OTHER_CATALOG_FLEETS]
-      : [...activeFleetsRoster];
-
   const activeCount = activeFleetsRoster.length;
 
   // 1. Dynamic Tab 2 button label: Fleet Performance (N Fleets)
@@ -964,7 +981,7 @@ function renderDashboard() {
 
   const mgrOpsFleetGridTitle = document.getElementById("mgrOpsFleetGridTitle");
   if (mgrOpsFleetGridTitle) {
-    mgrOpsFleetGridTitle.textContent = `Kruizly ${activeCount} Fleets Roster & Utilization`;
+    mgrOpsFleetGridTitle.textContent = `Kruzly ${activeCount} Fleets Roster & Utilization`;
   }
 
   // Initialize with selected fleet roster
@@ -1016,7 +1033,7 @@ function renderDashboard() {
       unmappedCount += 1;
       unmappedDays += matchedDays;
       unmappedBookings.push(b);
-      return; // Strictly separate the 7 active Kruizly fleets from partner/external fleets
+      return; // Strictly separate the 7 active Kruzly fleets from partner/external fleets
     }
 
     entry.bookingsCount += 1;
@@ -1287,7 +1304,7 @@ function renderDashboard() {
     ? Math.round(fleetTotalRevenue / fleetTotalBookings)
     : 0;
 
-  // Grand totals across 7 active Kruizly fleets + any partner/external fleet bookings
+  // Grand totals across 7 active Kruzly fleets + any partner/external fleet bookings
   const grandTotalBookings = Math.max(
     fleetTotalBookings + unmappedCount,
     totalBookingsCount,
@@ -1327,20 +1344,7 @@ function renderDashboard() {
   if (topFleetAvgRevenueEl)
     topFleetAvgRevenueEl.textContent = formatINR(effectiveFleetAvg);
 
-  // 1b. POPULATE LIVE FLEET STATUS PILLS DIRECTLY UNDER TOTAL FLEET REVENUE
-  let fleetTripCount = 0;
-  let fleetYardCount = 0;
-  let fleetPickupCount = 0;
-  let fleetReturnCount = 0;
-
-  currentScopeRoster.forEach((f) => {
-    const status = getFleetLiveStatusInfo(f, rawBookings);
-    if (status.isOnTrip) fleetTripCount++;
-    if (status.isInYard) fleetYardCount++;
-    if (status.hasScheduledPickup) fleetPickupCount++;
-    if (status.hasScheduledReturn) fleetReturnCount++;
-  });
-
+  // 1b. POPULATE LIVE FLEET STATUS PILLS DIRECTLY UNDER TOTAL FLEET REVENUE (Identical to Core KPI Cards)
   const pillAllEl = document.getElementById("fleetPillCountAll");
   const pillTripEl = document.getElementById("fleetPillCountTrip");
   const pillYardEl = document.getElementById("fleetPillCountYard");
@@ -1348,10 +1352,10 @@ function renderDashboard() {
   const pillReturnEl = document.getElementById("fleetPillCountScheduledReturn");
 
   if (pillAllEl) pillAllEl.textContent = String(currentScopeRoster.length);
-  if (pillTripEl) pillTripEl.textContent = String(fleetTripCount);
-  if (pillYardEl) pillYardEl.textContent = String(fleetYardCount);
-  if (pillPickupEl) pillPickupEl.textContent = String(fleetPickupCount);
-  if (pillReturnEl) pillReturnEl.textContent = String(fleetReturnCount);
+  if (pillTripEl) pillTripEl.textContent = String(dynamicOnTripCount);
+  if (pillYardEl) pillYardEl.textContent = String(dynamicInYardCount);
+  if (pillPickupEl) pillPickupEl.textContent = String(dynamicPickupCount);
+  if (pillReturnEl) pillReturnEl.textContent = String(dynamicReturnCount);
 
   // Sync active style on fleet filter pills
   const fleetFilterPills = document.querySelectorAll(".mgr-fleet-filter-pill");
@@ -1974,7 +1978,7 @@ function renderBookingsTablePage(page = 1) {
       <tr>
         <td><strong style="color:#4fd7ff; font-family:monospace;">${escapeHtml(b.bookingNumber || b.bookingId || `#${b.id}`)}</strong></td>
         <td><span style="color:#ffffff; font-weight:700;">${escapeHtml(b.userName || b.resolvedUserName || "Customer")}</span></td>
-        <td><span style="color:#ffd166; font-weight:600;">${escapeHtml(b.vehicleName || b.carName || "Kruizly Fleet")}</span></td>
+        <td><span style="color:#ffd166; font-weight:600;">${escapeHtml(b.vehicleName || b.carName || "Kruzly Fleet")}</span></td>
         <td style="color:#06d6a0; font-weight:700;">${Math.max(1, Number(b.days) || 1)} Days</td>
         <td style="white-space:nowrap;">
           <strong style="color:#ffffff;">${formatINR(amt)}</strong>
@@ -2068,7 +2072,7 @@ function initFleetFilterEvents() {
 
 async function loadManagerData() {
   try {
-    const selectedHubId = window.getKruizlySelectedHubId ? window.getKruizlySelectedHubId() : "";
+    const selectedHubId = window.getKruzlySelectedHubId ? window.getKruzlySelectedHubId() : "";
     const hubParams = selectedHubId ? { hub_id: selectedHubId } : {};
     const [bookingsRes, vehiclesRes, activeFleetsRes, kpiRes, hubSummaryRes] =
       await Promise.allSettled([
@@ -2283,7 +2287,7 @@ async function loadManagerData() {
   renderDashboard();
 }
 
-window.addEventListener("kruizly:hubchange", async () => {
+window.addEventListener("Kruzly:hubchange", async () => {
   try { await loadManagerData(); } catch (error) { console.error("Hub context refresh failed:", error); }
 });
 
@@ -2340,7 +2344,7 @@ function initExportExcel() {
         d instanceof Date && !isNaN(d.getTime())
           ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
           : "";
-      const selectedHubId = window.getKruizlySelectedHubId ? window.getKruizlySelectedHubId() : "";
+      const selectedHubId = window.getKruzlySelectedHubId ? window.getKruzlySelectedHubId() : "";
       const fromYmd = fmtYmd(filterFromDate);
       const toYmd = fmtYmd(filterToDate);
       const sortSel = document.getElementById("tabBookingsSort")?.value || "desc";
@@ -2383,40 +2387,87 @@ function initExportExcel() {
               insp = typeof rawInsp === "string" ? JSON.parse(rawInsp) : rawInsp;
             } catch (err) {}
           }
+          let pInsp = {};
+          if (b.pickup_inspection || b.pickupInspection) {
+            try {
+              const rawPInsp = b.pickup_inspection || b.pickupInspection;
+              pInsp = typeof rawPInsp === "string" ? JSON.parse(rawPInsp) : rawPInsp;
+            } catch (err) {}
+          }
           const nonEmpty = (...vals) => {
             for (const v of vals) {
               if (v !== null && v !== undefined && String(v).trim() !== "") return v;
             }
             return "";
           };
-          const startOdo = nonEmpty(b.pickupOdometer, b.start_odometer, b.startOdometer, insp.pickupOdometer, insp.startOdometer);
-          const endOdo = nonEmpty(insp.returnOdometer, insp.endOdometer, b.returnOdometer, b.end_odometer, b.endOdometer);
+          const startOdo = nonEmpty(
+            b.pickupOdometer, b.pickup_odometer, b.start_odometer, b.startOdometer, b.pickup_odo, b.start_odo,
+            insp.pickupOdometer, insp.pickup_odometer, insp.startOdometer, insp.start_odometer, insp.odometerStart,
+            pInsp.pickupOdometer, pInsp.pickup_odometer, pInsp.startOdometer, pInsp.start_odometer, pInsp.odometerStart
+          );
+          const endOdo = nonEmpty(
+            b.returnOdometer, b.return_odometer, b.drop_odometer, b.dropOdometer, b.end_odometer, b.endOdometer, b.return_odo, b.end_odo,
+            insp.returnOdometer, insp.return_odometer, insp.endOdometer, insp.end_odometer, insp.odometerEnd,
+            pInsp.returnOdometer, pInsp.return_odometer, pInsp.endOdometer, pInsp.end_odometer, pInsp.odometerEnd
+          );
           const dist =
             startOdo !== "" && endOdo !== "" && Number(endOdo) >= Number(startOdo)
               ? Number(endOdo) - Number(startOdo)
-              : "";
-          const startFastag = nonEmpty(b.pickupFastagBalance, b.start_fastag, b.startFastag, insp.pickupFastagBalance, insp.startFastag);
-          const returnFastag = nonEmpty(insp.returnFastagBalance, b.returnFastagBalance, b.returnFastag, b.return_fastag);
+              : nonEmpty(
+                  b.total_km, b.distance_driven, b.totalKm,
+                  insp.totalKm, insp.distanceDriven, insp.distance_km,
+                  pInsp.totalKm, pInsp.distanceDriven, pInsp.distance_km
+                );
+          const startFastag = nonEmpty(
+            b.pickupFastagBalance, b.pickup_fastag_balance, b.start_fastag, b.startFastag, b.pickup_fastag, b.pickupFastag,
+            insp.pickupFastagBalance, insp.pickup_fastag_balance, insp.startFastag, insp.start_fastag,
+            pInsp.pickupFastagBalance, pInsp.pickup_fastag_balance, pInsp.startFastag, pInsp.start_fastag
+          );
+          const returnFastag = nonEmpty(
+            b.returnFastagBalance, b.return_fastag_balance, b.returnFastag, b.return_fastag, b.end_fastag, b.endFastag,
+            insp.returnFastagBalance, insp.return_fastag_balance, insp.endFastag, insp.end_fastag,
+            pInsp.returnFastagBalance, pInsp.return_fastag_balance, pInsp.endFastag, pInsp.end_fastag
+          );
           const tollUsed =
             startFastag !== "" && returnFastag !== "" && Number(startFastag) >= Number(returnFastag)
               ? Number(startFastag) - Number(returnFastag)
               : "";
 
+          const isCanc = isBookingCancelled(b);
+          const isComp = isBookingReturned(b);
+          const isActive = isBookingOnRoadNow(b);
+          let opStatus = "CONFIRMED";
+          if (isCanc) {
+            opStatus = "CANCELLED";
+          } else if (isComp) {
+            opStatus = "COMPLETED";
+          } else if (isActive) {
+            opStatus = "ACTIVE / ON TRIP";
+          } else {
+            opStatus = String(b.status || b.bookingStatus || "CONFIRMED").toUpperCase();
+          }
+
+          let payStatus = String(b.paymentStatus || b.payment_status || "PAID").toUpperCase();
+          if (isCanc) {
+            const refAmt = Number(b.refundAmount || b.refund_amount || 0);
+            payStatus = refAmt > 0 ? "REFUNDED / CANCELLED" : "CANCELLED";
+          }
+
           const { start, end } = getBookingOperationalDates(b);
-          const netAmt = bookingAmount(b);
-          const depositAmt = Number(b.securityDeposit || b.security_deposit || 0);
+          const netAmt = isCanc ? 0 : bookingAmount(b);
+          const depositAmt = isCanc ? 0 : Number(b.securityDeposit || b.security_deposit || 0);
           return {
             "Booking #": b.bookingNumber || b.bookingId || `#${b.id || ""}`,
             "Customer Name": b.userName || b.user_name || "Customer",
             "Customer Phone": b.userPhone || b.user_phone || "",
             "Customer Email": b.userEmail || b.user_email || "",
-            "Vehicle Name": b.vehicleName || b.carName || "Kruizly Fleet",
+            "Vehicle Name": b.vehicleName || b.carName || "Kruzly Fleet",
             "Vehicle Reg": b.vehicleReg || b.regNo || "",
             "Pickup Date": start ? formatDateDisplay(start) : (b.pickupDate || ""),
             "Drop Date": end ? formatDateDisplay(end) : (b.dropDate || ""),
-            "Booked Days": bookingDays(b),
-            "Operational Status": String(b.status || b.bookingStatus || "CONFIRMED").toUpperCase(),
-            "Payment Status": String(b.paymentStatus || b.payment_status || "PAID").toUpperCase(),
+            "Booked Days": isCanc ? 0 : bookingDays(b),
+            "Operational Status": opStatus,
+            "Payment Status": payStatus,
             "Net Rental Excl. Deposit (₹)": netAmt,
             "Security Deposit (₹)": depositAmt,
             "Gross Total Incl. Deposit (₹)": netAmt + depositAmt,
@@ -2432,7 +2483,7 @@ function initExportExcel() {
 
       const dateStr = fmtYmd(new Date());
       const rangeTag = fromYmd || toYmd ? `_${fromYmd || "start"}_to_${toYmd || "present"}` : "";
-      const filename = `KRUIZLY_Manager_Export${rangeTag}_${dateStr}.xlsx`;
+      const filename = `Kruzly_Manager_Export${rangeTag}_${dateStr}.xlsx`;
 
       if (typeof window.XLSX !== "undefined" && window.XLSX.utils) {
         const wb = window.XLSX.utils.book_new();
@@ -2477,7 +2528,7 @@ function initExportExcel() {
         const encodedUri = encodeURI(csvContent);
         const link = document.createElement("a");
         link.setAttribute("href", encodedUri);
-        link.setAttribute("download", `KRUIZLY_Manager_Export${rangeTag}_${dateStr}.csv`);
+        link.setAttribute("download", `Kruzly_Manager_Export${rangeTag}_${dateStr}.csv`);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -2593,7 +2644,7 @@ async function initManagerSummary() {
     if (typeof window !== "undefined") {
       if (typeof BroadcastChannel !== "undefined") {
         try {
-          const kpiSyncChannel = new BroadcastChannel("kruizly_kpi_sync");
+          const kpiSyncChannel = new BroadcastChannel("Kruzly_kpi_sync");
           kpiSyncChannel.onmessage = (event) => {
             if (event?.data?.type === "KPI_UPDATED" || event?.data?.event === "kpi_updated") {
               loadManagerData();
@@ -2602,7 +2653,7 @@ async function initManagerSummary() {
         } catch (_) {}
       }
       window.addEventListener("storage", (e) => {
-        if (e.key === "kruizly_kpi_last_sync") {
+        if (e.key === "Kruzly_kpi_last_sync") {
           loadManagerData();
         }
       });

@@ -1,5 +1,5 @@
 /* =========================================================
-   KRUIZLY BASE SYSTEM (css/base.css)
+   Kruzly BASE SYSTEM (css/base.css)
    Layer Order | Responsive Typography | Global Container
    ========================================================= */
 
@@ -84,6 +84,22 @@ p {
 }
 
 /* ---------- Video Layer Hierarchy ---------- */
+/* Splash Screen Guardrail: Never allow splash screen to push document flow */
+.kr-splash-screen,
+#KruzlySplash,
+#kruizlySplash {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  z-index: 999999 !important;
+  pointer-events: none;
+}
+.kr-splash-screen:not(.is-hidden) {
+  pointer-events: all;
+}
+
 .background-video-wrap,
 .booking-background,
 .bg-video {

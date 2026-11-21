@@ -1,6 +1,6 @@
 /**
  * tests/revenue_kpi_test.js
- * Comprehensive automated verification suite for Kruizly Revenue & KPI Engine:
+ * Comprehensive automated verification suite for Kruzly Revenue & KPI Engine:
  * 
  * 1. Single month booking (e.g. Nov 5 to Nov 10, 5 days, ₹20,000) -> 100% in Nov, sum = ₹20,000.
  * 2. Two-month spanning booking (e.g. Oct 29 to Nov 5, 7 days, ₹28,997) -> 3 days in Oct, 4 days in Nov, sum = ₹28,997.
@@ -186,7 +186,7 @@ function isBookingOnTrip(booking, now = new Date()) {
 }
 
 // Run test cases
-console.log("=== KRUIZLY REVENUE & KPI VERIFICATION SUITE ===\n");
+console.log("=== Kruzly REVENUE & KPI VERIFICATION SUITE ===\n");
 
 // TEST 1: Booking falling entirely within one month
 console.log("--- Test 1: Single Month Booking ---");
@@ -1036,7 +1036,7 @@ const ownsListing = (listing, user) => {
   return false;
 };
 const hostErtiga = { id: 1, vehicle_name: "Maruti Suzuki Ertiga", firebase_uid: "host-uid-99", user_id: 12, user_email: "host@example.com", payout_model: "revenue_share", revenue_share_pct: 60 };
-const accountsUser = { id: 4, uid: "acct-uid-4", email: "accounts@kruizly.com", name: "Maruti Accounts", role: "accounts" };
+const accountsUser = { id: 4, uid: "acct-uid-4", email: "accounts@Kruzly.com", name: "Maruti Accounts", role: "accounts" };
 assert.strictEqual(ownsListing(hostErtiga, accountsUser), false, "Accounts user must NEVER inherit host vehicle listing via fuzzy name match");
 assert.strictEqual(ownsListing(hostErtiga, { id: 12, uid: "host-uid-99", email: "host@example.com", role: "host" }), true, "Actual host owns listing cleanly");
 console.log("✓ Test 13 & 14 Passed: Hub NULL preservation, cross-hub tracking & strict host listing isolation verified.\n");
@@ -1145,6 +1145,95 @@ assert.strictEqual(s3.effectiveHubs[0].month_revenue, 0, "Month rollover starts 
 assert.strictEqual(s3.effectiveHubs[0].total_revenue, 1674474, "All-time manual +5000 offset persists across month rollover");
 console.log("✓ Test 15 Passed: Persistent manual DB offsets, dynamic new bookings & period rollovers verified.\n");
 
-console.log("==================================================");
-console.log("ALL 15 VERIFICATION TESTS PASSED SUCCESSFULLY! (100%)");
-console.log("==================================================");
+// --- Test 16: Unified Active Trips === On-Road Fleets Invariant & Non-Active Yard Classification ---
+console.log("--- Test 16: Unified Active Trips === On-Road Fleets & In-Yard Non-Active Verification ---");
+(async () => {
+  const fs = await import("../js/fleet-status.js");
+
+  const roster = [
+    { id: 1, regNo: "MH02FU6808", model: "XUV700", brand: "Mahindra", status: "active" },
+    { id: 2, regNo: "MH43BY2773", model: "Hector", brand: "MG", status: "active" },
+    { id: 3, regNo: "MH05FV3454", model: "Punch", brand: "Tata", status: "active" },
+    { id: 4, regNo: "MH03EL1025", model: "Fronx", brand: "Maruti Suzuki", status: "active" },
+    { id: 5, regNo: "MH43CU1632", model: "Fronx", brand: "Maruti Suzuki", status: "active" },
+    { id: 6, regNo: "MH04MU1178", model: "Glanza", brand: "Toyota", status: "active" },
+    { id: 7, regNo: "MH48GJ4153", model: "Glanza", brand: "Toyota", status: "active" },
+    { id: 8, regNo: "MH04AB1001", model: "Innova", brand: "Toyota", status: "active" },
+    { id: 9, regNo: "MH04AB1002", model: "Creta", brand: "Hyundai", status: "active" },
+    { id: 10, regNo: "MH04AB1003", model: "Seltos", brand: "Kia", status: "active" },
+    { id: 11, regNo: "MH04AB1004", model: "Scorpio", brand: "Mahindra", status: "active" },
+  ];
+
+  const nowMs = new Date("2026-11-12T16:00:00+05:30").getTime();
+  const bookings = [
+    // 5 physically On-Road bookings:
+    { id: "B1", vehicleReg: "MH02FU6808", status: "in_trip", pickupDate: "2026-11-01", dropDate: "2026-11-15" },
+    { id: "B2", vehicleReg: "MH03EL1025", status: "active", pickupAt: "2026-11-10T10:00:00", startOdometer: 12000, dropDate: "2026-11-12" },
+    { id: "B3", vehicleReg: "MH43CU1632", status: "active", pickupStatus: "picked_up", dropDate: "2026-11-12" },
+    { id: "B4", vehicleReg: "MH04AB1001", status: "ongoing", pickupDate: "2026-11-08", dropDate: "2026-11-12" },
+    { id: "B5", vehicleReg: "MH04AB1002", status: "active", pickupAt: "2026-11-11T12:00:00", dropDate: "2026-11-12" },
+
+    // Vehicle sitting In Yard with future scheduled pickup (starts tomorrow, NO handover) -> Must remain In Yard (Non-Active)!
+    { id: "B6", vehicleReg: "MH43BY2773", status: "confirmed", pickupDate: "2026-11-13", dropDate: "2026-11-16" },
+
+    // Vehicle sitting In Yard with return odometer logged / completed -> Must remain In Yard (Non-Active)!
+    { id: "B7", vehicleReg: "MH05FV3454", status: "active", returnOdometer: 45000, dropDate: "2026-11-11" },
+
+    // Cancelled / rejected bookings -> Must never be On Road
+    { id: "B8", vehicleReg: "MH04MU1178", status: "cancelled", pickupDate: "2026-11-12" },
+    { id: "B9", vehicleReg: "MH48GJ4153", status: "rejected", pickupDate: "2026-11-12" },
+
+    // Redundant older booking for an active vehicle (deduplication check)
+    { id: "B10", vehicleReg: "MH02FU6808", status: "completed", pickupDate: "2026-10-01", dropDate: "2026-10-05" },
+  ];
+
+  const summary = fs.computeUnifiedFleetAndTripSummary({
+    rosterVehicles: roster,
+    allVehicles: roster,
+    bookings,
+    nowMs,
+  });
+
+  // 1. Strict counts matching User's exact Manager/Admin Panel snapshot (11 Fleets, 5 On Trip, 6 In Yard)
+  assert.strictEqual(summary.totalFleet, 11, "Total roster fleet must strictly equal 11");
+  assert.strictEqual(summary.onTripFleetCount, 5, "On-Road fleet count must strictly equal 5");
+  assert.strictEqual(summary.inYardFleetCount, 6, "In-Yard fleet count must strictly equal 6");
+  assert.strictEqual(summary.activeTripsCount, 5, "Active Trips count must strictly equal 5");
+
+  // 2. Core Invariant: Active Trips strictly equals On-Road Fleets, and Yard is Non-Active
+  assert.strictEqual(
+    summary.activeTripsCount,
+    summary.onTripFleetCount,
+    "CORE INVARIANT: Active Trips must strictly equal On-Road Fleets count (never un-deduplicated bookings)"
+  );
+  assert.strictEqual(
+    summary.totalFleet,
+    summary.onTripFleetCount + summary.inYardFleetCount + summary.maintenanceFleetCount,
+    "CORE INVARIANT: Total Fleet must strictly equal On-Trip + In-Yard + Maintenance"
+  );
+  assert.strictEqual(summary.utilizationPct, 45, "Utilization rate: 5 / 11 = 45%");
+
+  // 3. Yard status breakdown: scheduled future bookings stay In Yard, returned bookings stay In Yard
+  const hectorStatus = fs.getFleetLiveStatusInfo(roster[1], bookings, roster, roster, nowMs);
+  assert.strictEqual(hectorStatus.isOnTrip, false, "MH43BY2773 with scheduled future pickup must NOT be On Trip");
+  assert.strictEqual(hectorStatus.isInYard, true, "MH43BY2773 with scheduled future pickup must be In Yard (Non-Active)");
+  assert.strictEqual(hectorStatus.hasScheduledPickup, true, "MH43BY2773 must be flagged with hasScheduledPickup");
+
+  const punchStatus = fs.getFleetLiveStatusInfo(roster[2], bookings, roster, roster, nowMs);
+  assert.strictEqual(punchStatus.isOnTrip, false, "MH05FV3454 with returned odometer must NOT be On Trip");
+  assert.strictEqual(punchStatus.isInYard, true, "MH05FV3454 with returned odometer must be In Yard (Non-Active)");
+
+  // 4. Server KPI fallback parity test (when client only receives server summary object)
+  const serverFallback = fs.computeUnifiedFleetAndTripSummary({
+    serverKpi: { total_fleet: 11, on_road_fleet: 5, available_fleet: 6, maintenance_fleet: 0 },
+  });
+  assert.strictEqual(serverFallback.activeTripsCount, 5, "Server fallback activeTripsCount must equal on_road_fleet");
+  assert.strictEqual(serverFallback.inYardFleetCount, 6, "Server fallback inYardFleetCount must equal 6");
+  assert.strictEqual(serverFallback.activeTripsCount, serverFallback.onTripFleetCount, "Server fallback invariant held");
+
+  console.log("✓ Test 16 Passed: Unified Active Trips === On-Road Fleets & In-Yard Non-Active Invariant verified across all panels.\n");
+
+  console.log("==================================================");
+  console.log("ALL 16 VERIFICATION TESTS PASSED SUCCESSFULLY! (100%)");
+  console.log("==================================================");
+})();

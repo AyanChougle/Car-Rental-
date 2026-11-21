@@ -1,5 +1,5 @@
 # ============================================================
-# KRUIZLY Production Apache / LiteSpeed Configuration
+# Kruzly Production Apache / LiteSpeed Configuration
 # ============================================================
 
 <IfModule mod_rewrite.c>
@@ -9,6 +9,12 @@
     # Pass Authorization Header to FastCGI / PHP-FPM
     SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Brand Asset Aliases (Kruzly / Kruizly cross-compatibility)
+    RewriteRule ^css/[Kk]ru[i]?zly-motion\.css$ css/kruizly-motion.css [NC,L]
+    RewriteRule ^css/[Kk]ru[i]?zly-ui\.css$ css/kruizly-ui.css [NC,L]
+    RewriteRule ^js/[Kk]ru[i]?zly-motion\.js$ js/kruizly-motion.js [NC,L]
+    RewriteRule ^js/[Kk]ru[i]?zly-api\.js$ js/kruizly-api.js [NC,L]
 
     # API Rewrite Rules for Parameterized & Legacy REST Endpoints
     RewriteRule ^api/bookings/([^/]+)/cancel(?:\.php)?/?$ api/bookings/cancel.php?id=$1 [QSA,L]

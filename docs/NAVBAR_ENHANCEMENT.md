@@ -85,7 +85,7 @@ background: linear-gradient(
 ## Visual Result
 
 ```
-[KRUIZLY LOGO] [Fleet]  [About]  [Contact]  [Host Car]  [Profile]
+[Kruzly LOGO] [Fleet]  [About]  [Contact]  [Host Car]  [Profile]
 ^               ^       ^        ^          ^           ^
 Solid black    Frosted glass effect with cyan glow →→→
 ```

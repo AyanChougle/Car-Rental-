@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../middleware/auth.php';
 require_once __DIR__ . '/../services/KpiService.php';
-if (!headers_sent()) { header('X-Kruizly-Create-Rev: 2026-11-12-v5'); }
+if (!headers_sent()) { header('X-Kruzly-Create-Rev: 2026-11-12-v5'); }
 
 $user = Auth::requireAuth();
 $input = json_decode((string)file_get_contents('php://input'), true) ?: $_POST;
@@ -256,7 +256,7 @@ try {
             'user_id' => $dbUserId,
             'firebase_uid' => $user['firebase_uid'],
             'user_name' => $userName ?: ($user['name'] ?: $user['email']),
-            'user_email' => $userEmail ?: ($user['email'] ?: 'customer@kruizly.com'),
+            'user_email' => $userEmail ?: ($user['email'] ?: 'customer@Kruzly.com'),
             'user_phone' => $userPhone ?: ($user['phone'] ?: null),
             'vehicle_id' => $vehicleId,
             'vehicle_reg' => $vehicleReg ?: 'TBD',

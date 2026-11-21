@@ -1,15 +1,15 @@
--- KRUIZLY CONSOLIDATED CARRENTPE MIGRATION
+-- Kruzly CONSOLIDATED CARRENTPE MIGRATION
 -- Generated 2026-09-04
 -- Source canonical business snapshot: u303154098_bmQ9d.sql
 -- Older duplicate snapshot: u303154098_mdiUe(3).sql
 -- Additional CRM dataset: u303154098_nA0jk.sql
 -- Destination schema: u303154098_carRentpe(2).sql
--- This is a CLEAN consolidated dump: existing Kruizly demo/incorrect legacy rows are not copied, except the existing admin account and settings.
+-- This is a CLEAN consolidated dump: existing Kruzly demo/incorrect legacy rows are not copied, except the existing admin account and settings.
 -- IMPORTANT: WordPress password hashes are NOT migrated into Firebase. Legacy Firebase UIDs are placeholders until Firebase accounts are linked/reset.
 -- Counts: bmQ9d=103 WP users, 40 vehicles, 125 bookings, 134 payments, 43 KYC records, 5 partner cars, 73 partner leads.
 -- mdiUe(3)=39 WP users, all overlapping the 103-user canonical set; its business snapshot is older/duplicate.
 -- nA0jk=10 WP users (4 unique), 8 CRM customers, 12 CRM cars, 22 CRM bookings, 5 CRM partners.
--- Deduplication: current Kruizly admin email is merged with old WP user 85; duplicate KYC snapshots are reduced to latest record per user; coupon usage is reduced to one row per user to satisfy uniq_user_coupon.
+-- Deduplication: current Kruzly admin email is merged with old WP user 85; duplicate KYC snapshots are reduced to latest record per user; coupon usage is reduced to one row per user to satisfy uniq_user_coupon.
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 SET time_zone = "+00:00";
@@ -505,12 +505,12 @@ INSERT INTO `admin_users` (`id`,`firebase_uid`,`email`,`name`,`role`,`created_at
 (1,'2RzZfetVnmdHQa119Mddj80bPrs2','carrentpedatabase@gmail.com','car database','admin','2026-09-04 07:23:21');
 INSERT INTO `settings` (`key`,`value`,`updated_at`) VALUES
 ('company_address','Gavson Business Park, Ghansoli, Navi Mumbai, Maharashtra 400701','2026-09-04 05:39:34'),
-('company_email','support@kruizly.com','2026-09-04 05:39:34'),
-('company_name','KRUIZLY Car Rentals','2026-09-04 05:39:34'),
+('company_email','support@Kruzly.com','2026-09-04 05:39:34'),
+('company_name','Kruzly Car Rentals','2026-09-04 05:39:34'),
 ('company_phone','+91 91671 64547','2026-09-04 05:39:34'),
 ('currency','INR','2026-09-04 05:39:34');
 INSERT INTO `users` (`id`,`firebase_uid`,`email`,`name`,`phone`,`age`,`role`,`status`,`license_status`,`aadhar_status`,`pan_status`,`ip_address`,`metadata`,`created_at`,`updated_at`) VALUES
-(1,'2RzZfetVnmdHQa119Mddj80bPrs2','carrentpedatabase@gmail.com','car database',NULL,NULL,'admin','active','rejected','not_submitted','not_submitted','103.230.223.140','{"legacy_source":"kruizly_existing_admin","legacy_duplicate_wp_user_id":85}','2026-09-04 07:23:21','2026-09-04 12:09:00'),
+(1,'2RzZfetVnmdHQa119Mddj80bPrs2','carrentpedatabase@gmail.com','car database',NULL,NULL,'admin','active','rejected','not_submitted','not_submitted','103.230.223.140','{"legacy_source":"Kruzly_existing_admin","legacy_duplicate_wp_user_id":85}','2026-09-04 07:23:21','2026-09-04 12:09:00'),
 (2,'legacy_wp_1','ferozshaikh93240@gmail.com','ferozshaikh93240@gmail.com',NULL,NULL,'admin','active','not_submitted','not_submitted','not_submitted',NULL,'{"legacy_source":"bm","legacy_wp_user_id":1}','2026-06-15 05:42:09','2026-06-15 05:42:09'),
 (3,'legacy_wp_33','zipcars018@gmail.com','Car rent pe Car rent pe',NULL,NULL,'manager','active','not_submitted','not_submitted','not_submitted',NULL,'{"legacy_source":"bm","legacy_wp_user_id":33}','2026-07-20 10:51:58','2026-07-20 10:51:58'),
 (4,'legacy_wp_35','shubhamkumarsh294@gmail.com','Shubham Kumar','919625272744',NULL,'customer','active','verified','verified','not_submitted',NULL,'{"legacy_source":"bm","legacy_wp_user_id":35}','2026-07-20 10:59:51','2026-07-20 10:59:51'),

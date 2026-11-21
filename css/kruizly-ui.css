@@ -1,6 +1,6 @@
 /* ==========================================================================
-   KRUIZLY — MASTER PRODUCTION DESIGN SYSTEM
-   Master Visual & UX Specification implementation for KRUIZLY.
+   Kruzly — MASTER PRODUCTION DESIGN SYSTEM
+   Master Visual & UX Specification implementation for Kruzly.
    Strict rules enforced:
    - NO GRADIENTS (Flat colors + Transparency + Blur + Shadow)
    - Color Palette: #050607 background, #48D7FF primary cyan accent
@@ -2932,14 +2932,14 @@ input.flatpickr-input:focus,
   outline: none !important;
 }
 
-.kruizly-datepicker-wrapper {
+.Kruzly-datepicker-wrapper {
   position: relative !important;
   width: 100% !important;
   display: flex !important;
   align-items: center !important;
 }
 
-.kruizly-datepicker-icon {
+.Kruzly-datepicker-icon {
   position: absolute !important;
   right: 14px !important;
   top: 50% !important;
@@ -4021,7 +4021,7 @@ body .site-header {
     height: 46px !important;
   }
 
-  .kruizly-datepicker-icon {
+  .Kruzly-datepicker-icon {
     right: 12px !important;
   }
 }
@@ -4390,7 +4390,7 @@ body button.mobile-nav-toggle {
 @media (max-width: 600px) {
   input.flatpickr-input,
   .flatpickr-alt-input,
-  .kruizly-datepicker-input {
+  .Kruzly-datepicker-input {
     font-size: 0.76rem !important;
     letter-spacing: -0.02em !important;
     padding-left: 8px !important;

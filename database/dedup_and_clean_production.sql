@@ -1,5 +1,5 @@
 -- ============================================================
--- KRUIZLY PRODUCTION CLEANUP & DEDUPLICATION SCRIPT
+-- Kruzly PRODUCTION CLEANUP & DEDUPLICATION SCRIPT
 -- Execute in Hostinger phpMyAdmin (SQL tab)
 -- 1. Safely removes all duplicate records across all tables
 -- 2. Restores exact counts (38 vehicles, 135 users, 12 bookings, 12 payments, 5 coupons)

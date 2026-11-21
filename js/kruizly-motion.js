@@ -1,10 +1,10 @@
 /* ==========================================================================
-   KRUIZLY LUXURY MOTION & ANIMATION ENGINE
+   Kruzly LUXURY MOTION & ANIMATION ENGINE
    ========================================================================== */
 (() => {
   // 1. SPLASH PRELOADER (ONLY ON INITIAL ARRIVAL AT LANDING PAGE)
   function initSplashScreen() {
-    const splash = document.getElementById('kruizlySplash');
+    const splash = document.getElementById('KruzlySplash') || document.getElementById('kruizlySplash');
     if (!splash) return;
 
     // Check if on landing page
@@ -12,14 +12,15 @@
     const isLanding = (pathname === 'index.html' || pathname === '' || pathname === '/');
 
     // Check if already shown in this session
-    const alreadyShown = sessionStorage.getItem('kruizly_splash_shown') === '1';
+    const alreadyShown = sessionStorage.getItem('Kruzly_splash_shown') === '1' || sessionStorage.getItem('kruizly_splash_shown') === '1';
 
     if (!isLanding || alreadyShown) {
-      splash.remove();
+      try { splash.remove(); } catch (_) {}
       return;
     }
 
     // Mark as shown for the rest of the session
+    sessionStorage.setItem('Kruzly_splash_shown', '1');
     sessionStorage.setItem('kruizly_splash_shown', '1');
 
     const dismissSplash = () => {

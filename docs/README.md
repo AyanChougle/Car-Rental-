@@ -1,4 +1,4 @@
-# KRUIZLY JWT AUTH MIGRATION PACKAGE
+# Kruzly JWT AUTH MIGRATION PACKAGE
 
 ## What's In This Package
 
@@ -101,7 +101,7 @@ Complete Firebase → JWT migration for your car rental platform.
 
 ```bash
 # 1. Extract this package
-unzip Kruizly-JWT-Auth-Migration.zip
+unzip Kruzly-JWT-Auth-Migration.zip
 
 # 2. Run database migration
 mysql -h <host> -u <user> -p<pass> <db> < build/migration_add_jwt_auth.sql
@@ -248,7 +248,7 @@ All under your control. Firebase-free.
 **Version:** 1.0
 **Date:** September 2025
 **Status:** Production Ready
-**License:** For KRUIZLY use only
+**License:** For Kruzly use only
 
 ---
 

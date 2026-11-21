@@ -1,5 +1,5 @@
 -- ============================================================
--- KRUIZLY: BACKFILL BOOKINGS FROM PAYMENTS TABLE
+-- Kruzly: BACKFILL BOOKINGS FROM PAYMENTS TABLE
 -- Run this query in phpMyAdmin SQL tab to backfill all bookings
 -- ============================================================
 

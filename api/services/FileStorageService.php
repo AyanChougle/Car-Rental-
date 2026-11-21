@@ -171,115 +171,248 @@ class FileStorageService {
      * Streams a media file to output by its unique mediaId
      */
     public static function streamMedia(string $mediaId, ?array $user = null): void {
+        $mediaId = trim((string)$mediaId);
         $media = Database::fetchOne("SELECT * FROM media WHERE media_id = ? LIMIT 1", [$mediaId]);
+        if (!$media) {
+            $media = Database::fetchOne("SELECT * FROM media WHERE stored_name = ? OR original_name = ? LIMIT 1", [$mediaId, $mediaId]);
+        }
+
+        // If not found in media table, check if this is a verification document ID from verification table
+        $verRow = null;
+        if (!$media) {
+            $verRow = Database::fetchOne(
+                "SELECT * FROM verification WHERE license_front_media_id = ? OR license_back_media_id = ? OR aadhar_front_media_id = ? OR aadhar_back_media_id = ? OR pan_front_media_id = ? OR pan_back_media_id = ? LIMIT 1",
+                [$mediaId, $mediaId, $mediaId, $mediaId, $mediaId, $mediaId]
+            );
+        }
 
         $filePath = null;
         $mimeType = 'image/png';
         $originalName = 'document.png';
 
+        // Gather all possible storage base directories across Hostinger, Linux, and Windows environments
+        $docRoot = !empty($_SERVER['DOCUMENT_ROOT']) ? str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT']) ?: $_SERVER['DOCUMENT_ROOT']) : '';
+        $serviceDir = str_replace('\\', '/', __DIR__);
+        $repoDir = dirname(dirname($serviceDir));
+        $parentRepoDir = dirname($repoDir);
+
+        $possibleRoots = array_filter(array_unique([
+            defined('STORAGE_ROOT') && STORAGE_ROOT ? str_replace('\\', '/', STORAGE_ROOT) : null,
+            $docRoot ? $docRoot . '/storage' : null,
+            $docRoot ? $docRoot . '/uploads' : null,
+            $docRoot ? dirname($docRoot) . '/storage' : null,
+            $docRoot ? dirname($docRoot) . '/uploads' : null,
+            $repoDir . '/storage',
+            $repoDir . '/uploads',
+            $parentRepoDir . '/storage',
+            $parentRepoDir . '/uploads',
+        ]));
+
         if ($media) {
             $mimeType = $media['mime_type'] ?: 'image/png';
             $originalName = $media['original_name'] ?: 'document.png';
-            $candidatePath = $media['stored_path'] ?? '';
+            $candidatePath = str_replace('\\', '/', (string)($media['stored_path'] ?? ''));
 
             if ($candidatePath && file_exists($candidatePath) && !is_dir($candidatePath)) {
                 $filePath = $candidatePath;
             } else {
-                $storedName = $media['stored_name'] ?? basename((string)$candidatePath);
+                $storedName = $media['stored_name'] ?? basename($candidatePath);
                 $uid = (string)($media['firebase_uid'] ?? '');
                 $safeUid = preg_replace('/[^a-zA-Z0-9_-]/', '_', $uid);
 
-                $searchLocations = [
-                    STORAGE_ROOT . '/' . $storedName,
-                    STORAGE_ROOT . '/users/' . $safeUid . '/verification/' . $storedName,
-                    STORAGE_ROOT . '/users/' . $uid . '/verification/' . $storedName,
-                    STORAGE_ROOT . '/users/' . $safeUid . '/personal/' . $storedName,
-                    STORAGE_ROOT . '/users/' . $safeUid . '/' . $storedName,
-                    STORAGE_ROOT . '/bank_passbook/' . $storedName,
-                    STORAGE_ROOT . '/passbook/' . $storedName,
-                    STORAGE_ROOT . '/passbooks/' . $storedName,
-                    STORAGE_ROOT . '/verification/' . $storedName,
-                    STORAGE_ROOT . '/bookings/' . ($media['related_id'] ?? '') . '/' . $storedName,
-                    STORAGE_ROOT . '/bookings/general/' . $storedName,
-                    STORAGE_ROOT . '/payment_proof/' . $storedName,
-                    STORAGE_ROOT . '/vehicle_gallery/' . $storedName,
-                    STORAGE_ROOT . '/vehicles/' . ($media['related_id'] ?? '') . '/' . $storedName,
-                    STORAGE_ROOT . '/other/' . $storedName,
-                    __DIR__ . '/../../storage/' . $storedName,
-                    __DIR__ . '/../../uploads/' . $storedName,
-                    __DIR__ . '/../../uploads/verification/' . $storedName,
-                    __DIR__ . '/../../uploads/passbook/' . $storedName,
-                ];
-                foreach ($searchLocations as $loc) {
-                    if ($loc && file_exists($loc) && !is_dir($loc)) {
-                        $filePath = $loc;
-                        break;
+                // 1. Try resolving relative subpath extracted from candidatePath against all roots
+                $relSubpath = preg_replace('#^.*?(storage|uploads)/#i', '', $candidatePath);
+                if ($relSubpath && $relSubpath !== $candidatePath) {
+                    foreach ($possibleRoots as $root) {
+                        $p = rtrim($root, '/') . '/' . ltrim($relSubpath, '/');
+                        if (file_exists($p) && is_file($p)) {
+                            $filePath = $p;
+                            break;
+                        }
                     }
                 }
 
-                // If not found in standard paths, search recursively in storage and uploads directories
+                // 2. Direct candidate checks across all roots
                 if (!$filePath && $storedName) {
-                    $searchRoots = array_unique([
-                        STORAGE_ROOT,
-                        realpath(__DIR__ . '/../../storage') ?: (__DIR__ . '/../../storage'),
-                        realpath(__DIR__ . '/../../uploads') ?: (__DIR__ . '/../../uploads'),
-                        __DIR__ . '/../../public_html/storage',
-                        __DIR__ . '/../../public_html/uploads',
-                    ]);
-                    foreach ($searchRoots as $root) {
-                        if (!$root || !is_dir($root)) continue;
+                    foreach ($possibleRoots as $root) {
+                        $r = rtrim($root, '/');
+                        $searchLocations = [
+                            $r . '/' . $storedName,
+                            $r . '/users/' . $safeUid . '/verification/' . $storedName,
+                            $r . '/users/' . $uid . '/verification/' . $storedName,
+                            $r . '/users/' . $safeUid . '/personal/' . $storedName,
+                            $r . '/users/' . $safeUid . '/' . $storedName,
+                            $r . '/users/' . $uid . '/' . $storedName,
+                            $r . '/verification/' . $storedName,
+                            $r . '/bank_passbook/' . $storedName,
+                            $r . '/passbook/' . $storedName,
+                            $r . '/passbooks/' . $storedName,
+                            $r . '/bookings/' . ($media['related_id'] ?? '') . '/' . $storedName,
+                            $r . '/bookings/general/' . $storedName,
+                            $r . '/payment_proof/' . $storedName,
+                            $r . '/vehicle_gallery/' . $storedName,
+                            $r . '/vehicles/' . ($media['related_id'] ?? '') . '/' . $storedName,
+                            $r . '/other/' . $storedName,
+                        ];
+                        foreach ($searchLocations as $loc) {
+                            if ($loc && file_exists($loc) && is_file($loc)) {
+                                $filePath = $loc;
+                                break 2;
+                            }
+                        }
+                    }
+                }
+
+                // 3. User directory sweep (check if file with same base name or media ID exists in user folder)
+                if (!$filePath && ($safeUid || $uid)) {
+                    foreach ($possibleRoots as $root) {
+                        $uDirs = [
+                            rtrim($root, '/') . '/users/' . $safeUid . '/verification',
+                            rtrim($root, '/') . '/users/' . $uid . '/verification',
+                            rtrim($root, '/') . '/users/' . $safeUid,
+                            rtrim($root, '/') . '/users/' . $uid,
+                        ];
+                        foreach ($uDirs as $uDir) {
+                            if (is_dir($uDir)) {
+                                $entries = @scandir($uDir) ?: [];
+                                foreach ($entries as $ent) {
+                                    if ($ent === '.' || $ent === '..') continue;
+                                    $entP = $uDir . '/' . $ent;
+                                    if (!is_file($entP)) continue;
+                                    if ($ent === $storedName || strcasecmp($ent, $storedName) === 0 || str_contains($ent, $mediaId)) {
+                                        $filePath = $entP;
+                                        break 3;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 4. Safe recursive search in roots
+                if (!$filePath && $storedName) {
+                    foreach ($possibleRoots as $root) {
+                        if (!is_dir($root)) continue;
                         try {
-                            $rdi = new RecursiveDirectoryIterator($root, RecursiveDirectoryIterator::SKIP_DOTS | FilesystemIterator::FOLLOW_SYMLINKS);
-                            $rii = new RecursiveIteratorIterator($rdi, RecursiveIteratorIterator::LEAVES_ONLY);
+                            $rdi = new RecursiveDirectoryIterator($root, RecursiveDirectoryIterator::SKIP_DOTS);
+                            $rii = new RecursiveIteratorIterator($rdi, RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD);
                             foreach ($rii as $file) {
-                                if ($file->isFile() && $file->getFilename() === $storedName) {
-                                    $filePath = $file->getPathname();
-                                    break 2;
+                                if ($file->isFile()) {
+                                    $fn = $file->getFilename();
+                                    if ($fn === $storedName || strcasecmp($fn, $storedName) === 0 || str_contains($fn, $mediaId)) {
+                                        $filePath = str_replace('\\', '/', $file->getPathname());
+                                        break 2;
+                                    }
                                 }
                             }
                         } catch (Throwable $_) {}
                     }
                 }
             }
+        } elseif ($verRow) {
+            // Document reference found in verification table but missing row in media table
+            $uid = (string)($verRow['firebase_uid'] ?? '');
+            $safeUid = preg_replace('/[^a-zA-Z0-9_-]/', '_', $uid);
+            $docType = '';
+            if ($mediaId === ($verRow['license_front_media_id'] ?? '')) $docType = 'license_front';
+            elseif ($mediaId === ($verRow['license_back_media_id'] ?? '')) $docType = 'license_back';
+            elseif ($mediaId === ($verRow['aadhar_front_media_id'] ?? '')) $docType = 'aadhar_front';
+            elseif ($mediaId === ($verRow['aadhar_back_media_id'] ?? '')) $docType = 'aadhar_back';
+            elseif ($mediaId === ($verRow['pan_front_media_id'] ?? '')) $docType = 'pan_front';
+            elseif ($mediaId === ($verRow['pan_back_media_id'] ?? '')) $docType = 'pan_back';
+
+            foreach ($possibleRoots as $root) {
+                $uDirs = [
+                    rtrim($root, '/') . '/users/' . $safeUid . '/verification',
+                    rtrim($root, '/') . '/users/' . $uid . '/verification',
+                    rtrim($root, '/') . '/users/' . $safeUid,
+                    rtrim($root, '/') . '/users/' . $uid,
+                    rtrim($root, '/') . '/verification',
+                ];
+                foreach ($uDirs as $uDir) {
+                    if (is_dir($uDir)) {
+                        $entries = @scandir($uDir) ?: [];
+                        foreach ($entries as $ent) {
+                            if ($ent === '.' || $ent === '..') continue;
+                            $entP = $uDir . '/' . $ent;
+                            if (!is_file($entP)) continue;
+                            $lowEnt = strtolower($ent);
+                            if (str_contains($ent, $mediaId)) {
+                                $filePath = $entP;
+                                break 2;
+                            }
+                            if ($docType === 'license_front' && (str_contains($lowEnt, 'license') || str_contains($lowEnt, 'dl')) && !str_contains($lowEnt, 'back')) {
+                                $filePath = $entP; break 2;
+                            }
+                            if ($docType === 'license_back' && (str_contains($lowEnt, 'license') || str_contains($lowEnt, 'dl')) && str_contains($lowEnt, 'back')) {
+                                $filePath = $entP; break 2;
+                            }
+                            if ($docType === 'aadhar_front' && str_contains($lowEnt, 'aadhar') && !str_contains($lowEnt, 'back')) {
+                                $filePath = $entP; break 2;
+                            }
+                            if ($docType === 'aadhar_back' && str_contains($lowEnt, 'aadhar') && str_contains($lowEnt, 'back')) {
+                                $filePath = $entP; break 2;
+                            }
+                            if ($docType === 'pan_front' && str_contains($lowEnt, 'pan') && !str_contains($lowEnt, 'back')) {
+                                $filePath = $entP; break 2;
+                            }
+                            if ($docType === 'pan_back' && str_contains($lowEnt, 'pan') && str_contains($lowEnt, 'back')) {
+                                $filePath = $entP; break 2;
+                            }
+                        }
+                    }
+                }
+            }
         }
 
+        // 5. Fallback relative path check
         if (!$filePath && $mediaId) {
-            $cleanRel = str_replace(['../', '..\\'], '', $mediaId);
-            $cleanRel = str_replace(['..', '\\'], '', $cleanRel);
-            $storageRootReal = realpath(STORAGE_ROOT) ?: STORAGE_ROOT;
-            $storageRootNorm = rtrim(str_replace('\\', '/', $storageRootReal), '/') . '/';
-
-            $candidates = [
-                STORAGE_ROOT . '/' . ltrim($cleanRel, '/'),
-                STORAGE_ROOT . '/payment_proof/' . ltrim($cleanRel, '/'),
-                STORAGE_ROOT . '/verification/' . ltrim($cleanRel, '/'),
-                STORAGE_ROOT . '/users/' . ltrim($cleanRel, '/'),
-                STORAGE_ROOT . '/bookings/' . ltrim($cleanRel, '/'),
-                STORAGE_ROOT . '/inspection_photo/' . ltrim($cleanRel, '/'),
-                STORAGE_ROOT . '/invoices/' . ltrim($cleanRel, '/'),
-                STORAGE_ROOT . '/vehicles/' . ltrim($cleanRel, '/'),
-            ];
-            foreach ($candidates as $cand) {
-                $candReal = realpath($cand);
-                if ($candReal && is_file($candReal)) {
-                    $candNorm = str_replace('\\', '/', $candReal);
-                    if (str_starts_with($candNorm, $storageRootNorm)) {
-                        $filePath = $candReal;
-                        $originalName = basename($candReal);
-                        $lowerCand = strtolower(basename($candReal));
-                        if (preg_match('/\.tar\.(gz|bz2|xz)$/i', $lowerCand, $m)) {
-                            $ext = 'tar.' . strtolower($m[1]);
-                        } else {
-                            $ext = strtolower(pathinfo($candReal, PATHINFO_EXTENSION));
-                        }
-                        $mimeType = self::getMimeFromExtension($ext);
-                        break;
+            $cleanRel = str_replace(['../', '..\\', '..', '\\'], '', $mediaId);
+            $cleanRel = ltrim($cleanRel, '/');
+            foreach ($possibleRoots as $root) {
+                $r = rtrim($root, '/');
+                $cands = [
+                    $r . '/' . $cleanRel,
+                    $r . '/users/' . $cleanRel,
+                    $r . '/verification/' . $cleanRel,
+                    $r . '/payment_proof/' . $cleanRel,
+                    $r . '/bookings/' . $cleanRel,
+                    $r . '/inspection_photo/' . $cleanRel,
+                    $r . '/invoices/' . $cleanRel,
+                    $r . '/vehicles/' . $cleanRel,
+                ];
+                foreach ($cands as $cand) {
+                    if (file_exists($cand) && is_file($cand)) {
+                        $filePath = $cand;
+                        break 2;
                     }
                 }
             }
         }
 
         if ($filePath && file_exists($filePath) && !is_dir($filePath)) {
+            $originalName = basename($filePath);
+            $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+            if (function_exists('finfo_open')) {
+                $finfo = finfo_open(FILEINFO_MIME_TYPE);
+                $detectedMime = $finfo ? finfo_file($finfo, $filePath) : '';
+                if ($finfo) finfo_close($finfo);
+                if ($detectedMime && $detectedMime !== 'application/octet-stream') {
+                    $mimeType = $detectedMime;
+                } else {
+                    $mimeType = self::getMimeFromExtension($ext);
+                }
+            } else {
+                $mimeType = self::getMimeFromExtension($ext);
+            }
+
+            // Self-healing: update stored_path in media table so subsequent lookups are instant
+            if ($media && (!empty($media['id'])) && ($media['stored_path'] ?? '') !== $filePath) {
+                try {
+                    Database::execute("UPDATE media SET stored_path = ? WHERE id = ?", [$filePath, $media['id']]);
+                } catch (Throwable $_) {}
+            }
+
             header('Content-Type: ' . $mimeType);
             header('Content-Length: ' . filesize($filePath));
             header('Cache-Control: private, max-age=86400');
@@ -305,7 +438,7 @@ class FileStorageService {
   <circle cx="246" cy="98" r="4" fill="#48d7ff"/>
   <text x="50%" y="175" fill="#f0f6fc" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="600" text-anchor="middle">Document Preview</text>
   <text x="50%" y="205" fill="#8b949e" font-family="system-ui, -apple-system, sans-serif" font-size="12" text-anchor="middle">Ref: ' . htmlspecialchars($mediaId, ENT_QUOTES, 'UTF-8') . '</text>
-  <text x="50%" y="235" fill="#388bfd" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" text-anchor="middle">KRUIZLY Protected Storage</text>
+  <text x="50%" y="235" fill="#388bfd" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" text-anchor="middle">Kruzly Protected Storage</text>
 </svg>';
         exit;
     }

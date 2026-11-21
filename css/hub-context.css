@@ -1,7 +1,7 @@
 @import url('hub-dashboard-audit.css');
 
 /* =========================================================
-   KRUIZLY — GLOBAL HUB CONTEXT
+   Kruzly — GLOBAL HUB CONTEXT
    Production Sleek Glassmorphic Bar for Admin / Manager / Executive / Accounts
    ========================================================= */
 
@@ -216,7 +216,7 @@ header .hub-context-bar,
 }
 
 /* Global navigation Hub selector fallback */
-.kruizly-global-hub-selector {
+.Kruzly-global-hub-selector {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -226,8 +226,8 @@ header .hub-context-bar,
   position: relative;
   z-index: 100;
 }
-.kruizly-global-hub-icon { color: #4fd7ff; font-size: 18px; line-height: 1; }
-.kruizly-global-hub-select {
+.Kruzly-global-hub-icon { color: #4fd7ff; font-size: 18px; line-height: 1; }
+.Kruzly-global-hub-select {
   width: 190px;
   min-width: 150px;
   height: 38px;
@@ -240,12 +240,12 @@ header .hub-context-bar,
   outline: none;
   cursor: pointer;
 }
-.kruizly-global-hub-select:hover,
-.kruizly-global-hub-select:focus {
+.Kruzly-global-hub-select:hover,
+.Kruzly-global-hub-select:focus {
   border-color: rgba(79, 215, 255, 0.72);
   box-shadow: 0 0 0 3px rgba(79, 215, 255, 0.08);
 }
-.kruizly-global-hub-select option { background: #071229; color: #fff; }
+.Kruzly-global-hub-select option { background: #071229; color: #fff; }
 
 .sr-only {
   position: absolute !important;

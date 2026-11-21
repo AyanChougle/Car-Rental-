@@ -6,7 +6,7 @@ import {
   isManagerUser,
   isAdminUser,
 } from "./auth.js?v=20260917-v1";
-import { api } from "./kruizly-api.js?v=20261001-v2";
+import { api } from "./Kruzly-api.js?v=20261001-v2";
 
 import "./nav-helper.js?v=20260928-v2";
 import { openReturnModal } from "./return-inspection.js";
@@ -17,6 +17,10 @@ import {
   fetchProtectedMediaPreview,
   revokeObjectUrlSafely,
 } from "./image-lightbox.js?v=20261112-v3";
+import {
+  computeUnifiedFleetAndTripSummary,
+  isBookingOnRoadNow,
+} from "./fleet-status.js?v=20261112-v4";
 
 async function getAuthToken() {
   try {
@@ -1156,7 +1160,7 @@ async function openExecutiveBookingDetails(booking) {
    BOOKINGS
 ========================================================= */
 
-window.addEventListener("kruizly:hubchange", async () => {
+window.addEventListener("Kruzly:hubchange", async () => {
   try {
     await loadManagerBookings();
   } catch (error) {
@@ -1174,8 +1178,8 @@ async function loadManagerBookings() {
   `;
 
   try {
-    const selectedHubId = window.getKruizlySelectedHubId
-      ? window.getKruizlySelectedHubId()
+    const selectedHubId = window.getKruzlySelectedHubId
+      ? window.getKruzlySelectedHubId()
       : "";
     const res = await api.get(
       "/bookings",
@@ -1188,13 +1192,13 @@ async function loadManagerBookings() {
        ACTIVE TRIPS
     ===================================================== */
 
-    const activeTrips = bookings.filter(
-      (booking) =>
-        booking.status === "confirmed" && booking.pickupStatus === "picked_up",
-    );
+    const fleetSummary = computeUnifiedFleetAndTripSummary({
+      bookings,
+      nowMs: Date.now(),
+    });
 
     if (activeCountEl) {
-      activeCountEl.textContent = activeTrips.length;
+      activeCountEl.textContent = fleetSummary.activeTripsCount;
     }
 
     /* =====================================================

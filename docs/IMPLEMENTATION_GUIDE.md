@@ -217,7 +217,7 @@ const response = await apiCall('GET', '/vehicles');
    - Go to registration page
    - Fill form with test email/password
    - Verify tokens are stored in localStorage
-   - Check `localStorage.getItem('kruizly_tokens')`
+   - Check `localStorage.getItem('Kruzly_tokens')`
 
 3. **Test login:**
    - Go to login page
@@ -349,7 +349,7 @@ If something breaks:
 
 ### Tokens not persisting in localStorage
 - Check browser DevTools → Application → Local Storage
-- Verify `kruizly_tokens` and `kruizly_user` keys exist
+- Verify `Kruzly_tokens` and `Kruzly_user` keys exist
 - Check if private browsing mode is enabled (clears storage)
 
 ### Admin panel access denied

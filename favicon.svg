@@ -1,7 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0a0d0f"/>
-  <rect width="64" height="64" rx="14" fill="none" stroke="#35d2ff" stroke-opacity="0.25" stroke-width="2"/>
-  <path d="M20 15 L20 49 M20 33 L38 15 M22 35 L40 49"
-        fill="none" stroke="#35d2ff" stroke-width="5.5"
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="cyanStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4de4ff"/>
+      <stop offset="50%" stop-color="#35d2ff"/>
+      <stop offset="100%" stop-color="#00a8e8"/>
+    </linearGradient>
+  </defs>
+  <!-- Dark Luxury Squircle Background -->
+  <rect width="512" height="512" rx="112" ry="112" fill="#0a0d0f"/>
+  <!-- Subtle Glowing Cyan Border -->
+  <rect width="512" height="512" rx="112" ry="112" fill="none" stroke="#35d2ff" stroke-opacity="0.30" stroke-width="16"/>
+  <!-- High-Precision Anti-Aliased K Glyph -->
+  <path d="M160 120 L160 392 M160 264 L304 120 M176 280 L320 392"
+        fill="none" stroke="url(#cyanStroke)" stroke-width="44"
         stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

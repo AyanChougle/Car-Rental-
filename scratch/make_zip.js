@@ -19,7 +19,7 @@ const files = [
   'js/booking-calculator.js',
   'js/executive.js',
   'js/image-lightbox.js',
-  'js/kruizly-api.js',
+  'js/Kruzly-api.js',
   'api/config/config.php',
   'api/config/database.php',
   'api/middleware/auth.php',
@@ -35,7 +35,7 @@ const files = [
 ];
 
 let ps = "Add-Type -AssemblyName System.IO.Compression.FileSystem\r\n";
-ps += "$zipPath = 'D:\\AYAN\\Car-Rental-\\kruizly_partner_and_kpi_sync.zip'\r\n";
+ps += "$zipPath = 'D:\\AYAN\\Car-Rental-\\Kruzly_partner_and_kpi_sync.zip'\r\n";
 ps += "if (Test-Path $zipPath) { Remove-Item $zipPath -Force }\r\n";
 ps += "$zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)\r\n";
 

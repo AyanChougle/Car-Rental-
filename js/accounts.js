@@ -16,7 +16,7 @@ import {
   isAccountantUser,
   isAdminUser,
 } from "./auth.js?v=20260908-v5";
-import { api } from "./kruizly-api.js?v=20261001-v2";
+import { api } from "./Kruzly-api.js?v=20261001-v2";
 import "./nav-helper.js?v=20260928-v2";
 import {
   openImageLightbox,
@@ -152,7 +152,7 @@ function initEvents() {
   });
 
   if (typeof window !== "undefined") {
-    window.addEventListener("kruizly:hubchange", () => {
+    window.addEventListener("Kruzly:hubchange", () => {
       loadPaymentsData();
     });
   }
@@ -166,7 +166,7 @@ async function loadPaymentsData() {
   try {
     const selectedHubId =
       (typeof localStorage !== "undefined" &&
-        localStorage.getItem("kruizly_selected_hub_id")) ||
+        localStorage.getItem("Kruzly_selected_hub_id")) ||
       "";
     const [paymentsRes, bookingsRes] = await Promise.allSettled([
       api.get("/payments", selectedHubId ? { hub_id: selectedHubId } : {}),
@@ -635,11 +635,11 @@ async function handleApprovePayment() {
     hideModal("accountsReviewModal");
     try {
       if (typeof BroadcastChannel !== "undefined") {
-        const ch = new BroadcastChannel("kruizly_kpi_sync");
+        const ch = new BroadcastChannel("Kruzly_kpi_sync");
         ch.postMessage({ type: "KPI_UPDATED", timestamp: Date.now() });
         ch.close();
       }
-      localStorage.setItem("kruizly_kpi_last_sync", String(Date.now()));
+      localStorage.setItem("Kruzly_kpi_last_sync", String(Date.now()));
     } catch (_) {}
     alert(`Payment #${targetId} verified & approved by ${verifierName}!`);
     await loadPaymentsData();
@@ -684,11 +684,11 @@ async function handleRejectPayment() {
     hideModal("accountsReviewModal");
     try {
       if (typeof BroadcastChannel !== "undefined") {
-        const ch = new BroadcastChannel("kruizly_kpi_sync");
+        const ch = new BroadcastChannel("Kruzly_kpi_sync");
         ch.postMessage({ type: "KPI_UPDATED", timestamp: Date.now() });
         ch.close();
       }
-      localStorage.setItem("kruizly_kpi_last_sync", String(Date.now()));
+      localStorage.setItem("Kruzly_kpi_last_sync", String(Date.now()));
     } catch (_) {}
     alert(`Payment #${targetId} rejected.`);
     await loadPaymentsData();

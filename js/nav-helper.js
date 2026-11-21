@@ -1,7 +1,7 @@
 // Shared navigation helper to render dynamic staff and customer links.
 import { auth } from "./firebase-init.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-auth.js";
-import { api } from "./kruizly-api.js?v=20261001-v2";
+import { api } from "./Kruzly-api.js?v=20261001-v2";
 import { isAdminUser, getStoredUser } from "./auth.js?v=20260921-v2";
 
 export function initDynamicNav() {
@@ -103,7 +103,7 @@ export function initDynamicNav() {
   };
 
   // 1. Initial quick render from localStorage
-  const storedUser = localStorage.getItem("kruizly_user");
+  const storedUser = localStorage.getItem("Kruzly_user");
   let userRole = "customer";
   let parsedUser = null;
   if (storedUser) {
@@ -126,7 +126,7 @@ export function initDynamicNav() {
       try {
         const res = await api.get("/users/me");
         if (res && res.user && res.user.role) {
-          localStorage.setItem("kruizly_user", JSON.stringify(res.user));
+          localStorage.setItem("Kruzly_user", JSON.stringify(res.user));
           const effectiveRole = isAdminUser(res.user) ? "admin" : res.user.role;
           renderNavLinks(effectiveRole, res.user);
         }

@@ -24,7 +24,7 @@ try {
 
 sendJsonResponse([
     'success' => true,
-    'service' => 'KRUIZLY PHP REST API',
+    'service' => 'Kruzly PHP REST API',
     'version' => '2.0.0',
     'runtime' => 'PHP ' . PHP_VERSION,
     'database' => $dbStatus,

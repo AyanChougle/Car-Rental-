@@ -17,14 +17,25 @@ $rows = Database::fetchAll(
      ORDER BY v.created_at DESC"
 );
 
-// Scan storage/users directory for disk-based KYC uploads
-$storageUsersDir = defined('STORAGE_ROOT')
-    ? (STORAGE_ROOT . '/users')
-    : (__DIR__ . '/../../storage/users');
+// Scan storage/users directory for disk-based KYC uploads across all possible roots
+$docRoot = !empty($_SERVER['DOCUMENT_ROOT']) ? str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT']) ?: $_SERVER['DOCUMENT_ROOT']) : '';
+$repoDir = dirname(dirname(__DIR__));
+$parentRepoDir = dirname($repoDir);
+
+$candidateUsersDirs = array_filter(array_unique([
+    defined('STORAGE_ROOT') && STORAGE_ROOT ? (rtrim(str_replace('\\', '/', STORAGE_ROOT), '/') . '/users') : null,
+    $docRoot ? ($docRoot . '/storage/users') : null,
+    $docRoot ? (dirname($docRoot) . '/storage/users') : null,
+    $docRoot ? ($docRoot . '/uploads/users') : null,
+    str_replace('\\', '/', $repoDir) . '/storage/users',
+    str_replace('\\', '/', $repoDir) . '/uploads/users',
+    str_replace('\\', '/', $parentRepoDir) . '/storage/users',
+]));
 
 $diskUsersMap = [];
 try {
-    if (is_dir($storageUsersDir)) {
+    foreach ($candidateUsersDirs as $storageUsersDir) {
+        if (!is_dir($storageUsersDir)) continue;
         $entries = @scandir($storageUsersDir) ?: [];
         foreach ($entries as $entry) {
             if ($entry === '.' || $entry === '..') continue;
@@ -32,7 +43,7 @@ try {
             if (!is_dir($entryPath)) continue;
 
             $userKey = $entry;
-            $userData = [];
+            $userData = $diskUsersMap[$userKey] ?? [];
 
             $candidateDirs = [$entryPath, $entryPath . '/verification', $entryPath . '/personal'];
             foreach ($candidateDirs as $cd) {

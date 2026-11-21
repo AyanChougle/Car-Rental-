@@ -23,7 +23,7 @@
 	if (!vehicle) {
 		try {
 			const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-			const apiBase = localStorage.getItem("kruizly_api_url") || (isLocal ? "https://kruizly.com/api" : "/api");
+			const apiBase = localStorage.getItem("Kruzly_api_url") || (isLocal ? "https://Kruzly.com/api" : "/api");
 			const res = await fetch(`${apiBase}/vehicles`);
 			if (res.ok) {
 				const json = await res.json();
@@ -62,7 +62,7 @@
 	}
 
 	// ---- header + specs ----
-	document.title = `${vehicle.brand} ${vehicle.model} | KRUIZLY`;
+	document.title = `${vehicle.brand} ${vehicle.model} | Kruzly`;
 	const catEl = document.getElementById("vehicleCategory");
 	if (catEl) {
 		catEl.textContent = vehicle.category || "Standard";

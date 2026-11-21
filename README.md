@@ -1,6 +1,6 @@
-# KRUIZLY — Premium Self-Drive Car Rental Platform
+# Kruzly — Premium Self-Drive Car Rental Platform
 
-KRUIZLY is a self-drive car rental web app built with plain HTML5, CSS3, and JavaScript (ES Modules) — no build step, no framework — backed by real Firebase Authentication, Cloud Firestore, and Cloud Storage.
+Kruzly is a self-drive car rental web app built with plain HTML5, CSS3, and JavaScript (ES Modules) — no build step, no framework — backed by real Firebase Authentication, Cloud Firestore, and Cloud Storage.
 
 It features a 35-car fleet, a single-car 360° scroll gallery, a booking + reservation flow, profile document uploads (license/Aadhar), client-IP logging, an Admin Control Panel, a Manager Operations Console, and a Host/Partner car-listing workflow.
 

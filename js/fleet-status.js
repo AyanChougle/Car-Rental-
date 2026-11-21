@@ -1,5 +1,5 @@
 /**
- * KRUIZLY Unified Fleet & Trip Status Engine (Single Frontend Source of Truth)
+ * Kruzly Unified Fleet & Trip Status Engine (Single Frontend Source of Truth)
  * Rules:
  * 1. ONLY vehicles / trips physically or actively On Road ("On Trip") count as Active Trips.
  *    Active Trips === On-Road Fleets (never un-deduplicated past/future bookings).
