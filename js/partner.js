@@ -3,7 +3,7 @@
 // Direct Hostinger PHP + MySQL Backend
 // ============================================================
 
-import { checkAuth, getCurrentUser } from "./auth.js?v=20260917-v1";
+import { checkAuth, getCurrentUser } from "./auth.js?v=20261125-v1";
 import { api } from "./Kruzly-api.js?v=20261001-v2";
 import "./nav-helper.js?v=20260928-v2";
 import {

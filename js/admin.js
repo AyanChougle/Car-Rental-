@@ -9,7 +9,7 @@ import {
   checkAuth,
   getCurrentUser,
   isAdminUser,
-} from "./auth.js?v=20260908-v5";
+} from "./auth.js?v=20261125-v1";
 
 import "./nav-helper.js?v=20260930-v5";
 

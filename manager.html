@@ -8,11 +8,11 @@
       name="description"
       content="Kruzly manager summary dashboard for read-only business analytics, revenue tracking, and fleet utilization."
     />
-  <link rel="icon" type="image/x-icon" href="favicon.ico" />
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261121" />
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261121" />
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=20261121" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261121" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=20261125-v3" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261125-v3" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261125-v3" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=20261125-v3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261125-v3" />
   <link rel="manifest" href="site.webmanifest" />
 
     <link rel="stylesheet" href="css/components.css?v=20260908-v2" />
@@ -687,13 +687,7 @@
                 <span class="stat-label">Active Trips</span>
                 <div id="kpiActiveTrips" class="stat-value">0</div>
               </div>
-
-              <!-- KPI 3: COMPLETED TRIPS -->
-              <div class="card stat-card" id="cardCompletedTrips">
-                <span class="stat-label">All Time Completed Trips</span>
-                <div id="kpiCompletedTrips" class="stat-value">0</div>
-              </div>
-
+              
               <!-- KPI 4: REVENUE THIS MONTH / PERIOD -->
               <div class="card stat-card" id="cardRevenueThisMonth">
                 <span class="stat-label" id="lblRevenueMonth">Revenue This Month</span>
@@ -702,8 +696,9 @@
 
               <!-- KPI 5: TOTAL BOOKINGS -->
               <div class="card stat-card" id="cardTotalBookings">
-                <span class="stat-label">Total Bookings</span>
+                <span class="stat-label" id="lblTotalBookings">Total Bookings</span>
                 <div id="kpiTotalBookings" class="stat-value">0</div>
+                <div id="kpiTotalBookingsSub" style="font-size:11px;color:var(--sub,#8e9aa8);margin-top:4px;"></div>
               </div>
 
               <!-- KPI 6: AVERAGE OCCUPANCY -> IN YARD FLEETS -->
@@ -1805,7 +1800,7 @@
 
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script src="js/hub-context.js?v=20261112-v1"></script>
-    <script type="module" src="js/manager-summary.js?v=20261113-v3"></script>
+    <script type="module" src="js/manager-summary.js?v=20261125-v2"></script>
     <script src="js/glass-ui.js?v=20260923-v1"></script>
     <script src="js/Kruzly-motion.js"></script>
 </body>

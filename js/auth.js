@@ -2,7 +2,8 @@
  * js/auth.js
  * 
  * Kruzly Authentication using Firebase Auth SDK + Hostinger MySQL Synchronization.
- * Supports Email/Password, Google Sign-In, Password Reset, and Live Auth State.
+ * Supports Email/Password, Google Sign-In (with popup-blocker redirect fallback),
+ * In-Page Password Reset Modal, and Idempotent Multi-Instance Protection.
  */
 
 import { auth } from "./firebase-init.js";
@@ -10,6 +11,8 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   GoogleAuthProvider,
   sendPasswordResetEmail,
   signOut,
@@ -18,7 +21,19 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-auth.js";
 
 import { api } from "./Kruzly-api.js?v=20261001-v2";
-import { initDynamicNav } from "./nav-helper.js?v=20260921-v2";
+import { initDynamicNav } from "./nav-helper.js?v=20261125-v1";
+
+// ============================================================
+// SINGLETON MODULE PROTECTION
+// ============================================================
+// Prevent duplicate execution if multiple scripts/bundles import auth.js
+if (window.__KRUZLY_AUTH_INITIALIZED__) {
+  console.debug("[Kruzly Auth] Auth module already loaded, reusing instance.");
+}
+window.__KRUZLY_AUTH_INITIALIZED__ = true;
+
+let isGoogleSigningIn = false;
+let forgotCooldownTimer = null;
 
 // ============================================================
 // STATE & STORAGE
@@ -53,8 +68,10 @@ export function isAdminUser(user) {
   if (role === "admin" || role === "super_admin") return true;
   const email = String(user.email || "").trim().toLowerCase();
   return [
-    "ayan@Kruzly.com",
-    "admin@Kruzly.com",
+    "ayan@kruzly.com",
+    "ayan@kruizly.com",
+    "admin@kruzly.com",
+    "admin@kruizly.com",
     "ayanchougle@gmail.com",
     "carrentpedatabase@gmail.com",
     "currentpedatabase@gmail.com"
@@ -157,7 +174,6 @@ export async function checkAuth() {
         } catch (_) {}
         resolve(true);
       } else {
-        // If Firebase auth is unhydrated on localhost, but we have a valid stored session, preserve it
         if (stored && (stored.uid || stored.id || stored.email)) {
           resolve(true);
         } else {
@@ -190,7 +206,7 @@ export async function login(email, password) {
   const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
   const user = credential.user;
 
-  const isAdmin = ["ayan@Kruzly.com", "admin@Kruzly.com", "carrentpedatabase@gmail.com"].includes((user.email || "").toLowerCase());
+  const isAdmin = isAdminUser({ email: user.email });
   const initialUser = {
     uid: user.uid,
     id: user.uid,
@@ -207,6 +223,7 @@ export async function login(email, password) {
       name: user.displayName || ""
     }).catch(() => null);
     if (syncRes && syncRes.user) {
+      if (isAdmin) syncRes.user.role = "admin";
       setStoredUser(syncRes.user);
     }
   } catch (err) {
@@ -258,14 +275,46 @@ export async function register(email, password, name, phone = "") {
   return { success: true, user };
 }
 
+/**
+ * Robust Google Sign-In with automatic redirect fallback when popups are blocked.
+ */
 export async function loginWithGoogle() {
+  if (isGoogleSigningIn) {
+    console.warn("[Kruzly Auth] Google sign-in already in progress.");
+    return;
+  }
+  isGoogleSigningIn = true;
+
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
 
-  const result = await signInWithPopup(auth, provider);
-  const user = result.user;
+  try {
+    // Attempt modern popup sign-in
+    const result = await signInWithPopup(auth, provider);
+    return await handleSuccessfulAuthUser(result.user);
+  } catch (err) {
+    const errCode = err?.code || "";
+    // If popup was blocked or closed immediately by an aggressive browser popup blocker, seamlessly fall back to redirect
+    if (errCode === "auth/popup-blocked" || errCode === "auth/cancelled-popup-request") {
+      console.info("[Kruzly Auth] Popup blocked or cancelled. Falling back to signInWithRedirect...");
+      try {
+        sessionStorage.setItem("Kruzly_auth_redirect_pending", "1");
+        await signInWithRedirect(auth, provider);
+        return;
+      } catch (redirectErr) {
+        console.error("[Kruzly Auth] Redirect Sign-In error:", redirectErr);
+        throw redirectErr;
+      }
+    }
+    throw err;
+  } finally {
+    isGoogleSigningIn = false;
+  }
+}
 
-  const isAdmin = ["ayan@Kruzly.com", "admin@Kruzly.com", "carrentpedatabase@gmail.com"].includes((user.email || "").toLowerCase());
+async function handleSuccessfulAuthUser(user) {
+  if (!user) return null;
+  const isAdmin = isAdminUser({ email: user.email });
   const initialUser = {
     uid: user.uid,
     id: user.uid,
@@ -275,7 +324,6 @@ export async function loginWithGoogle() {
   };
   setStoredUser(initialUser);
 
-  // Sync Google user with MySQL database
   try {
     const syncRes = await api.post("/users/sync", {
       name: user.displayName || "Google User",
@@ -283,6 +331,7 @@ export async function loginWithGoogle() {
       phone: user.phoneNumber || ""
     }).catch(() => null);
     if (syncRes && syncRes.user) {
+      if (isAdmin) syncRes.user.role = "admin";
       setStoredUser(syncRes.user);
     }
   } catch (err) {
@@ -294,8 +343,27 @@ export async function loginWithGoogle() {
   return { success: true, user };
 }
 
+/**
+ * Handle incoming redirect result from Google Sign-In (if popup fell back to redirect)
+ */
+async function processRedirectResult() {
+  try {
+    const result = await getRedirectResult(auth);
+    if (result && result.user) {
+      sessionStorage.removeItem("Kruzly_auth_redirect_pending");
+      await handleSuccessfulAuthUser(result.user);
+      const nextUrl = getSafeNextUrl();
+      if (window.location.pathname.endsWith("index.html") || window.location.pathname === "/") {
+        window.location.href = nextUrl;
+      }
+    }
+  } catch (err) {
+    console.error("[Kruzly Auth] Error checking redirect result:", err);
+  }
+}
+
 export async function resetPassword(email) {
-  if (!email) {
+  if (!email || !email.trim()) {
     throw new Error("Please enter your registered email address.");
   }
   await sendPasswordResetEmail(auth, email.trim());
@@ -335,8 +403,11 @@ export function friendlyAuthError(error) {
   if (code === "auth/popup-closed-by-user") {
     return "Google Sign-In popup was closed before finishing.";
   }
+  if (code === "auth/popup-blocked") {
+    return "Popup was blocked by your browser. Redirecting you to complete sign-in...";
+  }
   if (code === "auth/too-many-requests") {
-    return "Too many unsuccessful attempts. Please try again later or reset your password.";
+    return "Too many unsuccessful attempts. Please try again in a few minutes or reset your password.";
   }
   if (code === "auth/network-request-failed") {
     return "Network error. Please check your internet connection.";
@@ -432,11 +503,12 @@ function wireQuickBookingDates() {
   const pickupEl = document.getElementById("quickPickup");
   const dropEl = document.getElementById("quickDrop");
   if (!pickupEl || !dropEl) return;
+  if (pickupEl.dataset.wiredDates === "true") return;
+  pickupEl.dataset.wiredDates = "true";
 
   const now = new Date();
   const remainder = 30 - (now.getMinutes() % 30);
   const start = new Date(now.getTime() + remainder * 60 * 1000);
-  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
 
   const minNow = formatToLocalDateTime(now);
   pickupEl.min = minNow;
@@ -481,27 +553,197 @@ function wireQuickBookingDates() {
 }
 
 // ============================================================
+// FORGOT PASSWORD MODAL CONTROLLER
+// ============================================================
+
+export function ensureForgotPasswordModal() {
+  let modal = document.getElementById("forgotPasswordModal");
+  if (modal) return modal;
+
+  // Dynamically inject if not in page DOM
+  modal = document.createElement("div");
+  modal.id = "forgotPasswordModal";
+  modal.className = "kr-modal-overlay";
+  modal.style.display = "none";
+  modal.setAttribute("aria-hidden", "true");
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-labelledby", "forgotPasswordTitle");
+
+  modal.innerHTML = `
+    <div class="kr-modal-card">
+      <button type="button" class="kr-modal-close" id="closeForgotModal" aria-label="Close modal">&times;</button>
+      <div class="kr-modal-header">
+        <div class="kr-modal-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4b90ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <h3 id="forgotPasswordTitle" class="kr-modal-title">Reset Your Password</h3>
+        <p class="kr-modal-subtitle">Enter your registered email address to receive a secure password reset link.</p>
+      </div>
+      <form id="forgotPasswordForm" class="kr-modal-form">
+        <div class="input-group">
+          <label for="forgotEmail">Registered Email</label>
+          <input type="email" id="forgotEmail" placeholder="e.g. driver@example.com" required autocomplete="email" />
+        </div>
+        <p id="forgotStatus" class="form-status" role="status" aria-live="polite" style="display:none;"></p>
+        <div class="kr-modal-actions" style="margin-top: 8px;">
+          <button type="submit" id="sendForgotBtn" class="btn btn-dark btn-full">Send Reset Link</button>
+        </div>
+      </form>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  return modal;
+}
+
+export function openForgotPasswordModal(prefillEmail = "") {
+  const modal = ensureForgotPasswordModal();
+  const form = document.getElementById("forgotPasswordForm");
+  const emailInput = document.getElementById("forgotEmail");
+  const statusEl = document.getElementById("forgotStatus");
+  const submitBtn = document.getElementById("sendForgotBtn");
+
+  if (statusEl) {
+    statusEl.style.display = "none";
+    statusEl.textContent = "";
+  }
+
+  if (emailInput) {
+    emailInput.value = prefillEmail || emailInput.value || "";
+  }
+
+  wireForgotPasswordModalHandlers(modal);
+
+  modal.style.display = "flex";
+  modal.setAttribute("aria-hidden", "false");
+  // Force reflow for CSS transition
+  modal.offsetHeight;
+  modal.classList.add("is-active");
+
+  if (emailInput && !emailInput.value) {
+    emailInput.focus();
+  }
+}
+
+export function closeForgotPasswordModal() {
+  const modal = document.getElementById("forgotPasswordModal");
+  if (!modal) return;
+  modal.classList.remove("is-active");
+  modal.setAttribute("aria-hidden", "true");
+  setTimeout(() => {
+    if (!modal.classList.contains("is-active")) {
+      modal.style.display = "none";
+    }
+  }, 250);
+}
+
+function wireForgotPasswordModalHandlers(modal) {
+  if (modal.dataset.wiredModal === "true") return;
+  modal.dataset.wiredModal = "true";
+
+  const closeBtn = document.getElementById("closeForgotModal");
+  if (closeBtn) {
+    closeBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      closeForgotPasswordModal();
+    });
+  }
+
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) {
+      closeForgotPasswordModal();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal.classList.contains("is-active")) {
+      closeForgotPasswordModal();
+    }
+  });
+
+  const form = document.getElementById("forgotPasswordForm");
+  if (form) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const emailInput = document.getElementById("forgotEmail");
+      const statusEl = document.getElementById("forgotStatus");
+      const submitBtn = document.getElementById("sendForgotBtn");
+
+      const email = emailInput?.value?.trim();
+      if (!email) {
+        setStatus(statusEl, "Please enter your registered email address.", true);
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending Link...";
+      }
+
+      try {
+        await resetPassword(email);
+        setStatus(statusEl, "Password reset link sent! Please check your inbox and spam folder.", false);
+
+        // 30-second cooldown protection against repeated email sends
+        let remaining = 30;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = `Resend in ${remaining}s`;
+          if (forgotCooldownTimer) clearInterval(forgotCooldownTimer);
+          forgotCooldownTimer = setInterval(() => {
+            remaining--;
+            if (remaining <= 0) {
+              clearInterval(forgotCooldownTimer);
+              forgotCooldownTimer = null;
+              submitBtn.disabled = false;
+              submitBtn.textContent = "Send Reset Link";
+            } else {
+              submitBtn.textContent = `Resend in ${remaining}s`;
+            }
+          }, 1000);
+        }
+      } catch (err) {
+        console.error("Password reset error:", err);
+        setStatus(statusEl, friendlyAuthError(err), true);
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Send Reset Link";
+        }
+      }
+    });
+  }
+}
+
+// ============================================================
 // FORM INITIALIZATION
 // ============================================================
 
 export function initAuthForms() {
+  if (document.__authFormsInitialized) return;
+  document.__authFormsInitialized = true;
+
   wirePasswordToggles();
 
   // 1. Google Sign-In Button
   const googleBtn = document.getElementById("googleLoginBtn") || document.getElementById("googleAuthBtn") || document.querySelector(".btn-google") || document.querySelector(".google-btn");
   const googleStatus = document.getElementById("googleAuthStatus");
-  if (googleBtn) {
+  if (googleBtn && googleBtn.dataset.wiredAuth !== "true") {
+    googleBtn.dataset.wiredAuth = "true";
     googleBtn.addEventListener("click", async (e) => {
       e.preventDefault();
       if (googleStatus) setStatus(googleStatus, "Connecting to Google...", false);
       googleBtn.disabled = true;
 
       try {
-        await loginWithGoogle();
-        if (googleStatus) setStatus(googleStatus, "Signed in successfully! Redirecting...", false);
-        setTimeout(() => {
-          window.location.href = getSafeNextUrl();
-        }, 600);
+        const res = await loginWithGoogle();
+        if (res && res.success) {
+          if (googleStatus) setStatus(googleStatus, "Signed in successfully! Redirecting...", false);
+          setTimeout(() => {
+            window.location.href = getSafeNextUrl();
+          }, 600);
+        }
       } catch (err) {
         console.error("Google Auth Error:", err);
         if (googleStatus) setStatus(googleStatus, friendlyAuthError(err), true);
@@ -513,7 +755,8 @@ export function initAuthForms() {
 
   // 2. Login Form
   const loginForm = document.getElementById("loginForm") || document.querySelector(".login-form");
-  if (loginForm) {
+  if (loginForm && loginForm.dataset.wiredAuth !== "true") {
+    loginForm.dataset.wiredAuth = "true";
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
 
@@ -554,7 +797,8 @@ export function initAuthForms() {
 
   // 3. Sign Up Form
   const signupForm = document.getElementById("signupForm") || document.querySelector(".signup-form");
-  if (signupForm) {
+  if (signupForm && signupForm.dataset.wiredAuth !== "true") {
+    signupForm.dataset.wiredAuth = "true";
     signupForm.addEventListener("submit", async (e) => {
       e.preventDefault();
 
@@ -613,7 +857,8 @@ export function initAuthForms() {
   wireQuickBookingDates();
 
   const quickLogoutBtn = document.getElementById("quickLogoutBtn");
-  if (quickLogoutBtn) {
+  if (quickLogoutBtn && quickLogoutBtn.dataset.wiredAuth !== "true") {
+    quickLogoutBtn.dataset.wiredAuth = "true";
     quickLogoutBtn.addEventListener("click", (e) => {
       e.preventDefault();
       logout();
@@ -621,8 +866,8 @@ export function initAuthForms() {
   }
 
   const quickBookBtn = document.getElementById("quickBookBtn");
-  if (quickBookBtn) {
-    // Populate hubs into quickHub select if available
+  if (quickBookBtn && quickBookBtn.dataset.wiredAuth !== "true") {
+    quickBookBtn.dataset.wiredAuth = "true";
     const quickHubSelect = document.getElementById("quickHub");
     if (quickHubSelect) {
       api.get("/hubs?active=1").then((res) => {
@@ -657,30 +902,24 @@ export function initAuthForms() {
     });
   }
 
-  // 5. Forgot Password Link
+  // 5. In-Page Forgot Password Trigger (Prevents double prompt / double alert)
   document.querySelectorAll(".forgot-password").forEach((link) => {
-    link.addEventListener("click", async (e) => {
+    if (link.dataset.wiredForgot === "true") return;
+    link.dataset.wiredForgot = "true";
+
+    link.addEventListener("click", (e) => {
       e.preventDefault();
-      const emailInput = document.getElementById("loginEmail") || document.querySelector('input[type="email"]');
-      const email = prompt("Enter your registered email address for password reset:", emailInput?.value || "");
-
-      if (email === null) return;
-      if (!email.trim()) {
-        alert("Email address is required.");
-        return;
-      }
-
-      try {
-        await resetPassword(email.trim());
-        alert(`Password reset link sent to ${email.trim()}. Check your inbox.`);
-      } catch (err) {
-        alert(friendlyAuthError(err));
-      }
+      e.stopImmediatePropagation();
+      const loginEmailInput = document.getElementById("loginEmail") || document.querySelector('input[type="email"]');
+      const email = loginEmailInput?.value?.trim() || "";
+      openForgotPasswordModal(email);
     });
   });
 
   // 6. Global Logout Handlers
   document.querySelectorAll('[data-action="logout"]').forEach((btn) => {
+    if (btn.dataset.wiredLogout === "true") return;
+    btn.dataset.wiredLogout = "true";
     btn.addEventListener("click", (e) => {
       e.preventDefault();
       if (confirm("Are you sure you want to log out?")) {
@@ -690,41 +929,49 @@ export function initAuthForms() {
   });
 }
 
-// Global Auth State Observer
-onAuthStateChanged(auth, async (user) => {
-  if (user) {
-    const isAdmin = ["ayan@Kruzly.com", "admin@Kruzly.com", "carrentpedatabase@gmail.com"].includes((user.email || "").toLowerCase());
-    const initialUser = {
-      uid: user.uid,
-      id: user.uid,
-      email: user.email,
-      name: user.displayName || "Driver",
-      role: isAdmin ? "admin" : "customer"
-    };
+// Global Auth State Observer (Registered only once)
+if (!window.__KRUZLY_AUTH_OBSERVER_REGISTERED__) {
+  window.__KRUZLY_AUTH_OBSERVER_REGISTERED__ = true;
 
-    const existing = getStoredUser();
-    if (!existing) {
-      setStoredUser(initialUser);
-    }
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      const isAdmin = isAdminUser({ email: user.email });
+      const initialUser = {
+        uid: user.uid,
+        id: user.uid,
+        email: user.email,
+        name: user.displayName || "Driver",
+        role: isAdmin ? "admin" : "customer"
+      };
 
-    try {
-      const syncRes = await api.post("/users/sync", {
-        name: user.displayName || "",
-        email: user.email || ""
-      }).catch(() => null);
-
-      if (syncRes && syncRes.user) {
-        setStoredUser(syncRes.user);
+      const existing = getStoredUser();
+      if (!existing) {
+        setStoredUser(initialUser);
       }
-    } catch (_) {}
 
-    updateIndexAuthView(user);
-  } else {
-    clearStoredUser();
-    updateIndexAuthView(null);
-  }
-  initDynamicNav();
-});
+      try {
+        const syncRes = await api.post("/users/sync", {
+          name: user.displayName || "",
+          email: user.email || ""
+        }).catch(() => null);
+
+        if (syncRes && syncRes.user) {
+          if (isAdmin) syncRes.user.role = "admin";
+          setStoredUser(syncRes.user);
+        }
+      } catch (_) {}
+
+      updateIndexAuthView(user);
+    } else {
+      clearStoredUser();
+      updateIndexAuthView(null);
+    }
+    initDynamicNav();
+  });
+
+  // Check for any pending redirect result from Google Sign-In
+  processRedirectResult();
+}
 
 // Auto-initialize when loaded
 if (document.readyState === "loading") {
@@ -738,6 +985,8 @@ export default {
   register,
   loginWithGoogle,
   resetPassword,
+  openForgotPasswordModal,
+  closeForgotPasswordModal,
   logout,
   getCurrentUser,
   getStoredUser,

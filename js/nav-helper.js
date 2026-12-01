@@ -2,7 +2,7 @@
 import { auth } from "./firebase-init.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-auth.js";
 import { api } from "./Kruzly-api.js?v=20261001-v2";
-import { isAdminUser, getStoredUser } from "./auth.js?v=20260921-v2";
+import { isAdminUser, getStoredUser } from "./auth.js?v=20261125-v1";
 
 export function initDynamicNav() {
   const currentPath = window.location.pathname.split("/").pop() || "index.html";

@@ -519,3 +519,262 @@ input::-webkit-calendar-picker-indicator:hover {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%234fd7ff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2' ry='2'%3E%3C/rect%3E%3Cline x1='16' y1='2' x2='16' y2='6'%3E%3C/line%3E%3Cline x1='8' y1='2' x2='8' y2='6'%3E%3C/line%3E%3Cline x1='3' y1='10' x2='21' y2='10'%3E%3C/line%3E%3C/svg%3E") !important;
 }
 
+/* =========================================================
+   FORGOT PASSWORD & AUTH MODALS
+   ========================================================= */
+.forgot-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1), visibility 220ms ease;
+}
+
+.forgot-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: all;
+}
+
+.forgot-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 7, 12, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.forgot-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  background: #090e16;
+  background: linear-gradient(180deg, #0e1623 0%, #080c13 100%);
+  border: 1px solid rgba(79, 215, 255, 0.28);
+  border-radius: var(--kr-radius-lg, 20px);
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.65), 0 0 40px rgba(79, 215, 255, 0.12);
+  padding: 32px 28px;
+  z-index: 2;
+  transform: translateY(12px) scale(0.97);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.forgot-modal.is-open .forgot-modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.forgot-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #a8b2bf;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.forgot-modal-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  transform: scale(1.08);
+}
+
+.forgot-modal-header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.forgot-icon-wrap {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 16px;
+  background: rgba(79, 215, 255, 0.10);
+  border: 1px solid rgba(79, 215, 255, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.forgot-modal-header h3 {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 6px 0;
+  letter-spacing: -0.02em;
+}
+
+.forgot-modal-header p {
+  font-size: 13.5px;
+  color: var(--kr-text-secondary, #a8b2bf);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.forgot-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.forgot-modal-form .input-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #8b9bb0;
+  margin-bottom: 6px;
+}
+
+.forgot-modal-form .input-group input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(3, 8, 14, 0.85);
+  color: #fff;
+  font-size: 14.5px;
+  outline: none;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.forgot-modal-form .input-group input:focus {
+  border-color: var(--kr-cyan, #4fd7ff);
+  box-shadow: 0 0 0 3px rgba(79, 215, 255, 0.20);
+}
+
+.forgot-modal-form .form-status {
+  font-size: 13px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.forgot-modal-form .form-status.success {
+  background: rgba(53, 212, 134, 0.12);
+  border: 1px solid rgba(53, 212, 134, 0.35);
+  color: #35d486;
+}
+
+.forgot-modal-form .form-status.error {
+  background: rgba(255, 95, 103, 0.12);
+  border: 1px solid rgba(255, 95, 103, 0.35);
+  color: #ff5f67;
+}
+
+
+/* ============================================================
+   KRUZLY MODAL DIALOGS (Forgot Password, Alerts)
+   ============================================================ */
+.kr-modal-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: rgba(5, 8, 15, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 9999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+.kr-modal-overlay.is-active {
+  opacity: 1;
+  visibility: visible;
+  display: flex !important;
+}
+.kr-modal-card {
+  background: #0d131f;
+  background: linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(11, 16, 27, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 32px;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  position: relative;
+  transform: translateY(16px) scale(0.98);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.kr-modal-overlay.is-active .kr-modal-card {
+  transform: translateY(0) scale(1);
+}
+.kr-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #a0aec0;
+  font-size: 24px;
+  line-height: 1;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.kr-modal-close:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+.kr-modal-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.kr-modal-icon {
+  width: 52px;
+  height: 52px;
+  background: rgba(75, 144, 255, 0.12);
+  border: 1px solid rgba(75, 144, 255, 0.25);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+.kr-modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  margin: 0 0 8px;
+}
+.kr-modal-subtitle {
+  font-size: 14px;
+  color: #94a3b8;
+  line-height: 1.5;
+  margin: 0;
+}
+.kr-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+

@@ -15,7 +15,7 @@ import {
   setStoredUser,
   isAccountantUser,
   isAdminUser,
-} from "./auth.js?v=20260908-v5";
+} from "./auth.js?v=20261125-v1";
 import { api } from "./Kruzly-api.js?v=20261001-v2";
 import "./nav-helper.js?v=20260928-v2";
 import {

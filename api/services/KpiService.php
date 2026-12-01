@@ -1922,6 +1922,12 @@ class KpiService
                     Database::execute("DELETE FROM `kpi_hub_metrics` WHERE `hub_id` NOT IN ($placeholders)", $validHubIds);
                 }
 
+                // Align Hub 0 total_bookings in kpi_hub_metrics to current month's bookings
+                $currentMonthBookings = (int)($monthlyRowsMap[$currentMonthKey]['total_bookings'] ?? 0);
+                if ($currentMonthBookings > 0 && isset($hubStats[0])) {
+                    $hubStats[0]['total_bookings'] = $currentMonthBookings;
+                }
+
                 foreach ($hubStats as $hs) {
                     Database::execute(
                         "INSERT INTO `kpi_hub_metrics` (
@@ -2059,9 +2065,16 @@ class KpiService
 
         $lastMonthRev = (float)($monthlyRowsMap[$previousMonthKey]['month_sales'] ?? 0.0);
 
+        $currentMonthBookings = (int)($monthlyRowsMap[$currentMonthKey]['total_bookings'] ?? 0);
+        $effectiveTotalBookings = (!$hasAnyFilter && $currentMonthBookings > 0)
+            ? $currentMonthBookings
+            : (int)$summarySource['total_bookings'];
+
         $liveStats = [
             'total_users' => $totalUsers,
-            'total_bookings' => (int)$summarySource['total_bookings'],
+            'total_bookings' => $effectiveTotalBookings,
+            'all_time_bookings' => (int)$summarySource['total_bookings'],
+            'current_month_bookings' => $currentMonthBookings,
             'cancelled_bookings' => (int)$summarySource['cancelled_bookings'],
             'paid_bookings' => $effectivePaidCount,
             'pending_docs' => $pendingDocs,

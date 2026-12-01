@@ -4,7 +4,7 @@ import {
   isManagerUser,
   isAdminUser,
   isExecutiveUser,
-} from "./auth.js?v=20260908-v5";
+} from "./auth.js?v=20261125-v1";
 import { api } from "./Kruzly-api.js?v=20261001-v2";
 import "./nav-helper.js?v=20260928-v2";
 import {
@@ -901,15 +901,52 @@ function renderDashboard() {
   const calculatedTotalBookingsCount = rawBookings.filter(
     (b) => !isBookingCancelled(b),
   ).length;
-  const totalBookingsCount = selectedMonthKpi
-    ? Number(selectedMonthKpi.total_bookings ?? calculatedTotalBookingsCount)
-    : (serverKpiStats?.effective?.total_bookings !== undefined &&
-       serverKpiStats?.effective?.total_bookings !== null
-        ? Number(serverKpiStats.effective.total_bookings)
-        : calculatedTotalBookingsCount);
+
+  const currentMonthBookings = rawBookings.filter((b) => {
+    if (isBookingCancelled(b)) return false;
+    const { start } = getBookingOperationalDates(b);
+    if (!start) return false;
+    return (
+      start.getFullYear() === now.getFullYear() &&
+      start.getMonth() === now.getMonth()
+    );
+  });
+  const currentMonthBookingsCount = currentMonthBookings.length;
+
+  const lblTotalBookings = document.getElementById("lblTotalBookings");
+  const kpiTotalBookingsSub = document.getElementById("kpiTotalBookingsSub");
   const kpiTotalBookingsEl = document.getElementById("kpiTotalBookings");
+
+  let displayBookingsCount = currentMonthBookingsCount;
+  if (activeQuickFilter === "this_month") {
+    displayBookingsCount = selectedMonthKpi
+      ? Number(selectedMonthKpi.total_bookings ?? currentMonthBookingsCount)
+      : currentMonthBookingsCount;
+    if (lblTotalBookings) lblTotalBookings.textContent = "Bookings This Month";
+    if (kpiTotalBookingsSub) kpiTotalBookingsSub.textContent = "";
+  } else if (activeQuickFilter === "last_month") {
+    displayBookingsCount = selectedMonthKpi
+      ? Number(selectedMonthKpi.total_bookings ?? 0)
+      : 0;
+    if (lblTotalBookings) lblTotalBookings.textContent = "Bookings Last Month";
+    if (kpiTotalBookingsSub) kpiTotalBookingsSub.textContent = "";
+  } else if (!isAllTime) {
+    displayBookingsCount = validPeriodBookings.length;
+    if (lblTotalBookings) lblTotalBookings.textContent = "Period Bookings";
+    if (kpiTotalBookingsSub) kpiTotalBookingsSub.textContent = "";
+  } else {
+    // All Time (default): Display this month's booking count under "Total Bookings" title as requested
+    const monthKpiBookings = serverKpiStats?.monthly?.[curMonthKey]?.total_bookings;
+    displayBookingsCount =
+      monthKpiBookings !== undefined && monthKpiBookings !== null
+        ? Number(monthKpiBookings)
+        : currentMonthBookingsCount;
+    if (lblTotalBookings) lblTotalBookings.textContent = "Total Bookings";
+    if (kpiTotalBookingsSub) kpiTotalBookingsSub.textContent = "";
+  }
+
   if (kpiTotalBookingsEl)
-    kpiTotalBookingsEl.textContent = String(totalBookingsCount);
+    kpiTotalBookingsEl.textContent = String(displayBookingsCount);
 
   // KPI 6: AVERAGE OCCUPANCY (%)
   // Formula: currently on-trip fleet count / total active roster fleet count * 100 (clamped <= 100%, no hardcoded fallback)
@@ -1307,7 +1344,7 @@ function renderDashboard() {
   // Grand totals across 7 active Kruzly fleets + any partner/external fleet bookings
   const grandTotalBookings = Math.max(
     fleetTotalBookings + unmappedCount,
-    totalBookingsCount,
+    calculatedTotalBookingsCount,
   );
   const grandTotalDays = fleetTotalDays + unmappedDays;
   const grandTotalRevenue = fleetTotalRevenue + unmappedRevenue;

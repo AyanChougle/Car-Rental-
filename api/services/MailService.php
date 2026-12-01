@@ -15,13 +15,16 @@ class MailService {
      * Sends an email with optional attachment via SMTP
      */
     public static function sendMail(string $to, string $subject, string $htmlBody, ?string $attachmentPath = null, ?string $attachmentName = null): bool {
+        $to = trim(str_replace(["\r", "\n"], '', $to));
+        $subject = trim(str_replace(["\r", "\n"], '', $subject));
+
         if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
             throw new Exception("Invalid recipient email address '$to'.");
         }
 
-        // If SMTP credentials not provided, log and fail gracefully as required
+        // If SMTP credentials are not configured on server, smoothly fall back to native PHP mail()
         if (empty(SMTP_HOST) || empty(SMTP_USER)) {
-            throw new Exception("SMTP configuration missing on server.");
+            return self::sendViaNativeMail($to, $subject, $htmlBody, $attachmentPath, $attachmentName);
         }
 
         $host = SMTP_HOST;
@@ -119,11 +122,46 @@ class MailService {
     }
 
     private static function sendViaNativeMail(string $to, string $subject, string $htmlBody, ?string $attachmentPath, ?string $attachmentName): bool {
+        $fromEmail = !empty(SMTP_FROM_EMAIL) ? SMTP_FROM_EMAIL : 'no-reply@kruzly.com';
+        $fromName = !empty(SMTP_FROM_NAME) ? SMTP_FROM_NAME : 'Kruzly';
+        $replyTo = defined('COMPANY_EMAIL') && !empty(COMPANY_EMAIL) ? COMPANY_EMAIL : $fromEmail;
+
+        if ($attachmentPath && file_exists($attachmentPath)) {
+            $boundary = "==Kruzly_NATIVE_" . md5((string)time() . microtime());
+            $headers = [
+                "MIME-Version: 1.0",
+                "From: {$fromName} <{$fromEmail}>",
+                "Reply-To: {$replyTo}",
+                "Content-Type: multipart/mixed; boundary=\"{$boundary}\"",
+                "X-Mailer: Kruzly-Native-Mailer/1.0"
+            ];
+
+            $msg = "--{$boundary}\r\n";
+            $msg .= "Content-Type: text/html; charset=UTF-8\r\n";
+            $msg .= "Content-Transfer-Encoding: 8bit\r\n\r\n";
+            $msg .= $htmlBody . "\r\n\r\n";
+
+            $attachContent = file_get_contents($attachmentPath);
+            if ($attachContent !== false) {
+                $attachBase64 = chunk_split(base64_encode($attachContent));
+                $name = $attachmentName ?: basename($attachmentPath);
+                $msg .= "--{$boundary}\r\n";
+                $msg .= "Content-Type: application/pdf; name=\"{$name}\"\r\n";
+                $msg .= "Content-Transfer-Encoding: base64\r\n";
+                $msg .= "Content-Disposition: attachment; filename=\"{$name}\"\r\n\r\n";
+                $msg .= $attachBase64 . "\r\n\r\n";
+            }
+            $msg .= "--{$boundary}--\r\n";
+
+            return @mail($to, $subject, $msg, implode("\r\n", $headers));
+        }
+
         $headers = [
             "MIME-Version: 1.0",
             "Content-Type: text/html; charset=UTF-8",
-            "From: " . SMTP_FROM_NAME . " <" . SMTP_FROM_EMAIL . ">",
-            "Reply-To: " . COMPANY_EMAIL
+            "From: {$fromName} <{$fromEmail}>",
+            "Reply-To: {$replyTo}",
+            "X-Mailer: Kruzly-Native-Mailer/1.0"
         ];
         return @mail($to, $subject, $htmlBody, implode("\r\n", $headers));
     }
