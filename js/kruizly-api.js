@@ -86,6 +86,8 @@ export function resolveEndpoint(endpoint, params = {}) {
     "invoices/update": "/invoices/update.php",
     "invoices/pdf": "/invoices/pdf.php",
     "invoices/send": "/invoices/send.php",
+    "service-records/detail": "/service-records/detail.php",
+    "service-records": "/service-records/index.php",
     "admin/export": "/admin/export.php",
     "admin/stats": "/admin/stats.php"
   };
@@ -175,6 +177,13 @@ export function resolveEndpoint(endpoint, params = {}) {
   if (mediaDeleteMatch && !["upload", "my-media", "file", "delete"].includes(mediaDeleteMatch[1])) {
     queryParams.id = mediaDeleteMatch[1];
     return { path: "/media/delete.php", params: queryParams };
+  }
+
+  // /service-records/:id
+  const serviceRecordDetailMatch = clean.match(/^service-records\/([^/]+)$/);
+  if (serviceRecordDetailMatch && !["index", "detail"].includes(serviceRecordDetailMatch[1])) {
+    queryParams.id = serviceRecordDetailMatch[1];
+    return { path: "/service-records/detail.php", params: queryParams };
   }
 
   // Default: if it's a directory or module, check if it has a slash

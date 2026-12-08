@@ -654,6 +654,38 @@ $reconciliationExport = [
     ['Check / Line Item' => 'Duplicate Payment Rows Skipped', 'Amount / Status' => (int)($diagnostics['duplicate_payments_skipped'] ?? 0)],
 ];
 
+// Service Records Export (STRICTLY ADMIN ONLY — never exposed to managers/executives/accountants)
+$serviceRecordsExport = [];
+if ($isSuperAdmin) {
+    try {
+        require_once __DIR__ . '/../services/ServiceRecordService.php';
+        $srvResult = ServiceRecordService::listRecords([
+            'hub_id' => $hubId > 0 ? $hubId : null,
+            'from' => $fromYmd !== '' ? $fromYmd : null,
+            'to' => $toYmd !== '' ? $toYmd : null,
+            'search' => $search !== '' ? $search : null,
+        ]);
+        $srvRows = $srvResult['records'] ?? [];
+        if ($sortOrder === 'asc') {
+            $srvRows = array_reverse($srvRows);
+        }
+        $serviceRecordsExport = array_map(static function ($s) {
+            return [
+                'Record ID' => $s['recordId'] ?? '',
+                'Service Date' => $s['serviceDate'] ?? '',
+                'Car Name' => $s['carName'] ?? '',
+                'Registration No' => $s['regNo'] ?? '',
+                'Odometer (km)' => (int)($s['odometerKm'] ?? 0),
+                'Service Type' => $s['serviceType'] ?? 'Periodic Service',
+                'Amount (₹)' => round((float)($s['amount'] ?? 0), 2),
+                'Note' => $s['note'] ?? '',
+                'Invoice File' => $s['invoiceName'] ?? ($s['invoiceMediaId'] ? 'Uploaded' : 'None'),
+                'Tagged By' => $s['taggedByName'] ?? $s['taggedByEmail'] ?? '',
+            ];
+        }, $srvRows);
+    } catch (Throwable $_) {}
+}
+
 $periodLabel = $hasDateFilter ? (($fromYmd ?: 'Start') . ' to ' . ($toYmd ?: 'Present')) : 'All Time';
 $summaryRows = [
     ['Metric' => 'Export Generated At', 'Value' => date('Y-m-d H:i:s')],
@@ -710,6 +742,7 @@ if ($format === 'json' || (!isset($_GET['format']) && !isset($_GET['csv']))) {
             'vehicles' => $vehiclesExport,
             'coupons' => $couponsExport,
             'verification' => $verificationExport,
+            'service_records' => $serviceRecordsExport,
         ],
         'exported_at' => date('Y-m-d H:i:s'),
     ], JSON_UNESCAPED_UNICODE);
@@ -749,6 +782,9 @@ writeExportSection($out, 'PAYMENTS', $paymentsExport);
 writeExportSection($out, 'USERS', $usersExport);
 writeExportSection($out, 'COUPONS', $couponsExport);
 writeExportSection($out, 'VERIFICATION (KYC)', $verificationExport);
+if ($isSuperAdmin) {
+    writeExportSection($out, 'SERVICE RECORDS (ADMIN ONLY)', $serviceRecordsExport);
+}
 
 fclose($out);
 exit;

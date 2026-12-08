@@ -9,6 +9,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/../middleware/auth.php';
 
 $user = Auth::requireAuth();
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
 $input = json_decode((string)file_get_contents('php://input'), true) ?: $_POST;
 
 
@@ -33,6 +35,7 @@ $updated = Database::fetchOne(
     "SELECT * FROM users WHERE id = ? OR firebase_uid = ? OR (email IS NOT NULL AND email != '' AND email = ?) LIMIT 1",
     [$user['id'] ?? 0, $user['firebase_uid'] ?? '', $user['email'] ?? '']
 );
+$updated = $updated ? Auth::enrichUserWithStaffRole($updated) : $user;
 
 try {
     require_once __DIR__ . '/../services/KpiService.php';

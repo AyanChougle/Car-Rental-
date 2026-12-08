@@ -11,6 +11,8 @@ require_once __DIR__ . '/../middleware/auth.php';
 
 $user = Auth::requireAuth();
 $method = $_SERVER['REQUEST_METHOD'];
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
 
 
 
@@ -21,7 +23,7 @@ if ($method === 'GET') {
         [$user['id'] ?? 0, $user['firebase_uid'] ?? '', $user['email'] ?? '']
     );
     if ($freshUser) {
-        $user = $freshUser;
+        $user = Auth::enrichUserWithStaffRole($freshUser);
     }
 
     $metadata = [];
@@ -66,6 +68,7 @@ if ($method === 'GET') {
             'phone' => $user['phone'],
             'age' => $user['age'] !== null ? (int)$user['age'] : null,
             'role' => $user['role'],
+            'hubId' => isset($user['hub_id']) ? (int)$user['hub_id'] : null,
             'status' => $user['status'],
             'licenseStatus' => $resolveStatus($v['license_status'] ?? null, $user['license_status'] ?? null),
             'aadharStatus' => $resolveStatus($v['aadhar_status'] ?? null, $user['aadhar_status'] ?? null),

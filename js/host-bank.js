@@ -1,5 +1,5 @@
 // Host bank details (profile page, host role only)
-import { checkAuth, getCurrentUser } from "./auth.js?v=20261125-v1";
+import { checkAuth, getCurrentUser } from "./auth.js?v=20261207-v1";
 import { api } from "./Kruzly-api.js?v=20260930-bank";
 import {
   fetchProtectedMediaPreview,

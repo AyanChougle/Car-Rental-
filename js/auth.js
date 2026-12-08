@@ -66,6 +66,7 @@ export function isAdminUser(user) {
   if (!user) return false;
   const role = String(user.role || "").trim().toLowerCase();
   if (role === "admin" || role === "super_admin") return true;
+  if (role) return false;
   const email = String(user.email || "").trim().toLowerCase();
   return [
     "ayan@kruzly.com",
@@ -102,19 +103,16 @@ export function isAccountantUser(user) {
 export function getCurrentUser() {
   const stored = getStoredUser();
   if (auth.currentUser) {
-    const isAdmin = isAdminUser({ email: auth.currentUser.email, role: stored?.role });
+    const fallbackAdmin = isAdminUser({ email: auth.currentUser.email });
     return {
       uid: auth.currentUser.uid,
       id: auth.currentUser.uid,
       email: auth.currentUser.email,
       name: auth.currentUser.displayName || stored?.name || "User",
-      role: isAdmin ? "admin" : (stored?.role || "customer"),
+      role: stored?.role || (fallbackAdmin ? "admin" : "customer"),
       status: stored?.status || "active",
       ...stored
     };
-  }
-  if (stored && isAdminUser(stored)) {
-    stored.role = "admin";
   }
   return stored;
 }
@@ -157,7 +155,7 @@ export async function checkAuth() {
           ...stored
         };
         
-        if (!getStoredUser() || (isAdmin && getStoredUser()?.role !== "admin")) {
+        if (!getStoredUser()) {
           setStoredUser(initialUser);
         }
 
@@ -168,7 +166,6 @@ export async function checkAuth() {
           }).catch(() => null);
 
           if (syncRes && syncRes.user) {
-            if (isAdmin) syncRes.user.role = "admin";
             setStoredUser(syncRes.user);
           }
         } catch (_) {}
@@ -223,7 +220,6 @@ export async function login(email, password) {
       name: user.displayName || ""
     }).catch(() => null);
     if (syncRes && syncRes.user) {
-      if (isAdmin) syncRes.user.role = "admin";
       setStoredUser(syncRes.user);
     }
   } catch (err) {
@@ -331,7 +327,6 @@ async function handleSuccessfulAuthUser(user) {
       phone: user.phoneNumber || ""
     }).catch(() => null);
     if (syncRes && syncRes.user) {
-      if (isAdmin) syncRes.user.role = "admin";
       setStoredUser(syncRes.user);
     }
   } catch (err) {
@@ -956,7 +951,6 @@ if (!window.__KRUZLY_AUTH_OBSERVER_REGISTERED__) {
         }).catch(() => null);
 
         if (syncRes && syncRes.user) {
-          if (isAdmin) syncRes.user.role = "admin";
           setStoredUser(syncRes.user);
         }
       } catch (_) {}

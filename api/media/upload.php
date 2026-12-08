@@ -19,6 +19,10 @@ $uploadedFile = $_FILES['file'] ?? $_FILES['document'] ?? $_FILES['screenshot'];
 $category = trim((string)($_POST['category'] ?? 'other'));
 $relatedId = trim((string)($_POST['relatedId'] ?? $_POST['bookingId'] ?? $_POST['vehicleReg'] ?? ''));
 
+if (in_array(strtolower($category), ['service_invoice', 'service_invoices'], true)) {
+    $user = Auth::requireRole('admin', 'super_admin');
+}
+
 try {
     $result = FileStorageService::handleUpload($uploadedFile, $user['firebase_uid'], $category, $relatedId);
     sendJsonResponse(array_merge(['success' => true], $result), 201);

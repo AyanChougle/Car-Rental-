@@ -55,7 +55,7 @@ CREATE TABLE `users` (
   `name` VARCHAR(255) DEFAULT NULL,
   `phone` VARCHAR(32) DEFAULT NULL,
   `age` INT DEFAULT NULL,
-  `role` ENUM('customer', 'admin', 'manager', 'executive', 'accountant', 'host') NOT NULL DEFAULT 'customer',
+  `role` ENUM('customer', 'admin', 'super_admin', 'manager', 'executive', 'accountant', 'host') NOT NULL DEFAULT 'customer',
   `status` ENUM('active', 'disabled', 'suspended', 'pending') NOT NULL DEFAULT 'active',
   `license_status` ENUM('not_submitted', 'pending', 'verified', 'rejected') NOT NULL DEFAULT 'not_submitted',
   `aadhar_status` ENUM('not_submitted', 'pending', 'verified', 'rejected') NOT NULL DEFAULT 'not_submitted',
@@ -469,6 +469,37 @@ CREATE TABLE `settings` (
   `key` VARCHAR(64) PRIMARY KEY,
   `value` TEXT NOT NULL,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- 17. SERVICE RECORDS TABLE (ADMIN-ONLY)
+-- ------------------------------------------------------------
+DROP TABLE IF EXISTS `service_records`;
+CREATE TABLE `service_records` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `record_id` VARCHAR(64) NOT NULL UNIQUE,
+  `vehicle_id` INT DEFAULT NULL,
+  `car_id` VARCHAR(32) DEFAULT NULL,
+  `car_name` VARCHAR(255) NOT NULL,
+  `reg_no` VARCHAR(64) NOT NULL,
+  `hub_id` INT DEFAULT NULL,
+  `odometer_km` INT NOT NULL DEFAULT 0,
+  `amount` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  `service_date` DATE NOT NULL,
+  `service_type` VARCHAR(64) NOT NULL DEFAULT 'Periodic Service',
+  `note` TEXT DEFAULT NULL,
+  `invoice_media_id` VARCHAR(64) DEFAULT NULL,
+  `invoice_url` VARCHAR(512) DEFAULT NULL,
+  `invoice_name` VARCHAR(255) DEFAULT NULL,
+  `tagged_by_uid` VARCHAR(128) NOT NULL,
+  `tagged_by_name` VARCHAR(255) DEFAULT NULL,
+  `tagged_by_email` VARCHAR(255) DEFAULT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX `idx_service_reg_no` (`reg_no`),
+  INDEX `idx_service_date` (`service_date`),
+  INDEX `idx_service_hub_id` (`hub_id`),
+  INDEX `idx_service_tagged_by` (`tagged_by_uid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================

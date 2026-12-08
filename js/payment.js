@@ -16,7 +16,7 @@
 // 9. Booking payment status updated to pending_verification
 // ============================================================
 
-import { checkAuth, getCurrentUser } from "./auth.js?v=20261125-v1";
+import { checkAuth, getCurrentUser, isAdminUser } from "./auth.js?v=20261207-v1";
 import { api } from "./Kruzly-api.js?v=20261001-v2";
 
 import { PAYMENT_CONFIG } from "./payment-config.js";
@@ -1892,7 +1892,7 @@ async function startPaymentPage() {
     const isOwner = !bookingUids.length ||
                     userUids.some(u => bookingUids.includes(u)) ||
                     (user.email && booking.userEmail && String(user.email).trim().toLowerCase() === String(booking.userEmail).trim().toLowerCase()) ||
-                    (user.role === "admin" || user.role === "manager");
+                    (isAdminUser(user) || String(user.role || "").trim().toLowerCase() === "manager");
 
     if (!isOwner) {
       showError("This booking does not belong to your account.");

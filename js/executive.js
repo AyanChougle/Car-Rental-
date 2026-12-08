@@ -12,7 +12,7 @@
  */
 
 import { auth } from "./firebase-init.js";
-import { checkAuth, getCurrentUser, setStoredUser, isExecutiveUser, isManagerUser, isAdminUser } from "./auth.js?v=20261125-v1";
+import { checkAuth, getCurrentUser, setStoredUser, isExecutiveUser, isManagerUser, isAdminUser } from "./auth.js?v=20261207-v1";
 import { api, API_BASE_URL, getAuthToken } from "./Kruzly-api.js?v=20261017-v14";
 import "./nav-helper.js?v=20260928-v2";
 import { formatBookingNumber } from "./booking-reference.js";

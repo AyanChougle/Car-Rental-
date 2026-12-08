@@ -65,11 +65,17 @@ try {
     $sql .= " ORDER BY id DESC";
 
     $rows = Database::fetchAll($sql, $params);
+    $isAdminCaller = $user && in_array(strtolower((string)($user['role'] ?? '')), ['admin', 'super_admin'], true);
 
     $results = [];
     foreach ($rows as $r) {
         $mId = (string)($r['media_id'] ?? '');
         if ($mId === '') continue;
+        $storedPathNorm = str_replace('\\', '/', (string)($r['stored_path'] ?? ''));
+        $relUpper = strtoupper(trim((string)($r['related_id'] ?? '')));
+        if (!$isAdminCaller && (str_contains($storedPathNorm, '/service_invoices/') || str_starts_with($relUpper, 'SRV-'))) {
+            continue;
+        }
         $results[] = [
             'id' => $mId,
             'mediaId' => $mId,

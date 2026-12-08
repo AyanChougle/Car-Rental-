@@ -103,6 +103,8 @@ class FileStorageService {
             $targetDir = STORAGE_ROOT . '/bookings/' . ($relatedId ? preg_replace('/[^a-zA-Z0-9_-]/', '_', $relatedId) : 'general');
         } elseif ($cleanCategory === 'vehicles' || $cleanCategory === 'vehicle_gallery' || $cleanCategory === 'partner_car_photo' || $cleanCategory === 'partner_cars') {
             $targetDir = STORAGE_ROOT . '/vehicles/' . ($relatedId ? preg_replace('/[^a-zA-Z0-9_-]/', '_', $relatedId) : 'fleet');
+        } elseif ($cleanCategory === 'service_invoice' || $cleanCategory === 'service_invoices') {
+            $targetDir = STORAGE_ROOT . '/service_invoices/' . ($relatedId ? preg_replace('/[^a-zA-Z0-9_-]/', '_', $relatedId) : 'general');
         }
 
         if (!is_dir($targetDir)) {
@@ -127,7 +129,7 @@ class FileStorageService {
             'payment_proof', 'payment_screenshot' => 'payment_proof',
             'vehicle_gallery', 'vehicles', 'partner_car_photo', 'partner_cars' => 'vehicle_gallery',
             'booking_doc', 'bookings' => 'booking_doc',
-            'invoice', 'invoices' => 'invoice',
+            'invoice', 'invoices', 'service_invoice', 'service_invoices' => 'invoice',
             default => 'other'
         };
 
@@ -209,6 +211,28 @@ class FileStorageService {
         ]));
 
         if ($media) {
+            // Strict Admin-Only Access Control for service invoice records
+            $storedNorm = str_replace('\\', '/', (string)($media['stored_path'] ?? ''));
+            $relUpper = strtoupper(trim((string)($media['related_id'] ?? '')));
+            $isServiceInvoice = str_contains($storedNorm, '/service_invoices/') || str_starts_with($relUpper, 'SRV-');
+            if (!$isServiceInvoice && !empty($media['media_id'])) {
+                try {
+                    $srvRef = Database::fetchOne(
+                        "SELECT id FROM `service_records` WHERE `invoice_media_id` = ? LIMIT 1",
+                        [$media['media_id']]
+                    );
+                    if ($srvRef) {
+                        $isServiceInvoice = true;
+                    }
+                } catch (Throwable $_) {}
+            }
+            if ($isServiceInvoice) {
+                $viewerRole = strtolower((string)($user['role'] ?? ''));
+                if (!$user || !in_array($viewerRole, ['admin', 'super_admin'], true)) {
+                    sendErrorResponse('Access denied. Admin privileges required to view service invoice files.', 403);
+                }
+            }
+
             $mimeType = $media['mime_type'] ?: 'image/png';
             $originalName = $media['original_name'] ?: 'document.png';
             $candidatePath = str_replace('\\', '/', (string)($media['stored_path'] ?? ''));
@@ -252,6 +276,8 @@ class FileStorageService {
                             $r . '/payment_proof/' . $storedName,
                             $r . '/vehicle_gallery/' . $storedName,
                             $r . '/vehicles/' . ($media['related_id'] ?? '') . '/' . $storedName,
+                            $r . '/service_invoices/' . ($media['related_id'] ?? '') . '/' . $storedName,
+                            $r . '/service_invoices/general/' . $storedName,
                             $r . '/other/' . $storedName,
                         ];
                         foreach ($searchLocations as $loc) {

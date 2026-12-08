@@ -78,6 +78,10 @@
     RewriteRule ^invoices/([^/]+)/send/?$ invoices/send.php?bookingId=$1 [L,QSA]
     RewriteRule ^invoices/([^/]+)/?$ invoices/get.php?bookingId=$1 [L,QSA]
 
+    # Service Records (Admin Only)
+    RewriteRule ^service-records/([^/]+)/?$ service-records/detail.php?id=$1 [L,QSA]
+    RewriteRule ^service-records/?$ service-records/index.php [L,QSA]
+
     # Admin Export
     RewriteRule ^admin/export/excel/?$ admin/export.php [L,QSA]
 </IfModule>

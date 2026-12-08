@@ -254,11 +254,14 @@ class KpiService
     public static function computeBookingFinancials(array $b, array $paymentAgg = []): array
     {
         $bStat = strtolower(trim((string)($b['status'] ?: ($b['booking_status'] ?: ''))));
+        $bStatSecondary = strtolower(trim((string)($b['booking_status'] ?? '')));
+        $pUpStat = strtolower(trim((string)($b['pickup_status'] ?? '')));
         $pStat = strtolower(trim((string)($b['payment_status'] ?? '')));
 
         $isCancelled = in_array($bStat, ['cancelled', 'rejected'], true)
+            || in_array($bStatSecondary, ['cancelled', 'rejected'], true)
             || in_array($pStat, ['cancelled', 'rejected'], true);
-        $isRefundedStatus = ($pStat === 'refunded' || $bStat === 'refunded');
+        $isRefundedStatus = ($pStat === 'refunded' || $bStat === 'refunded' || $bStatSecondary === 'refunded');
 
         $baseRental = max(0.0, round((float)($b['base_amount'] ?? $b['baseAmount'] ?? 0.0), 2));
         $deposit = max(0.0, round((float)($b['security_deposit'] ?? $b['securityDeposit'] ?? 0.0), 2));
@@ -291,6 +294,30 @@ class KpiService
         $legacyAmt = max(0.0, round((float)($b['amount'] ?? 0.0), 2));
         $rawGross = $finalAmt > 0.0 ? $finalAmt : ($totalAmt > 0.0 ? $totalAmt : $legacyAmt);
 
+        // If either total_amount or final_amount was edited independently in DB, prefer the changed value
+        if ($finalAmt > 0.0 && $totalAmt > 0.0 && abs($finalAmt - $totalAmt) >= 0.01) {
+            $baseApprox = max(0.0, round($baseRental + $driverCharges + $extraCharges - $couponDiscount, 2));
+            if ($baseApprox > 0.0 && abs($finalAmt - $baseApprox) < 0.01 && abs($totalAmt - $baseApprox) >= 0.01) {
+                $rawGross = $totalAmt;
+            }
+        }
+
+        // Fallback to rate * billed duration when amount columns were stored as 0.00
+        if ($baseRental <= 0.0 && $rawGross <= 0.0) {
+            $dayRateVal = max(0.0, round((float)($b['day_rate'] ?? $b['dayRate'] ?? 0.0), 2));
+            $hourlyRateVal = max(0.0, round((float)($b['hourly_rate'] ?? $b['hourlyRate'] ?? 0.0), 2));
+            if ($dayRateVal > 0.0) {
+                $fullD = (int)floor($billedHours / 24);
+                $remH = $billedHours % 24;
+                $calcBase = ($fullD > 0 || $remH > 0)
+                    ? (($fullD * $dayRateVal) + ($remH > 0 ? round($remH * ($dayRateVal / 24), 2) : 0.0))
+                    : ($billedDays * $dayRateVal);
+                $baseRental = round(max($dayRateVal, $calcBase), 2);
+            } elseif ($hourlyRateVal > 0.0) {
+                $baseRental = round($billedHours * $hourlyRateVal, 2);
+            }
+        }
+
         $sumComponents = max(0.0, round($baseRental + $driverCharges + $extraCharges - $couponDiscount, 2));
         $depositEmbeddedLegacy = false;
 
@@ -309,10 +336,15 @@ class KpiService
                 // Preserve full base + driver - discount even when older create flows drifted total_amount
                 $netRentalBeforeRefund = ($rawGross > $sumComponents) ? $rawGross : $sumComponents;
             } elseif ($rawGross > 0.0) {
-                if ($rawGross > ($baseRental + 0.01) && $couponDiscount <= 0.0 && $extraCharges <= 0.0 && $driverCharges <= 0.0) {
-                    $extraCharges = round($rawGross - $baseRental, 2);
+                if ($couponDiscount <= 0.0 && $extraCharges <= 0.0 && $driverCharges <= 0.0 && $baseRental > ($rawGross + 0.01)) {
+                    // Base amount increased directly in DB without touching final_amount / total_amount
+                    $netRentalBeforeRefund = $baseRental;
+                } else {
+                    if ($rawGross > ($baseRental + 0.01) && $couponDiscount <= 0.0 && $extraCharges <= 0.0 && $driverCharges <= 0.0) {
+                        $extraCharges = round($rawGross - $baseRental, 2);
+                    }
+                    $netRentalBeforeRefund = $rawGross;
                 }
-                $netRentalBeforeRefund = $rawGross;
             } else {
                 $netRentalBeforeRefund = $sumComponents;
             }
@@ -356,8 +388,12 @@ class KpiService
             $verifiedCollected = round(max(0.0, $verifiedCollected - $deposit), 2);
         }
 
+        $activeRentalStatuses = ['confirmed', 'active', 'completed', 'in_trip', 'started', 'ongoing', 'paid'];
         $isPaidStatus = in_array($pStat, ['paid', 'advance_paid', 'verified'], true)
-            || in_array($bStat, ['confirmed', 'active', 'completed', 'in_trip', 'started', 'ongoing', 'paid'], true)
+            || in_array($bStat, $activeRentalStatuses, true)
+            || in_array($bStatSecondary, $activeRentalStatuses, true)
+            || $pUpStat === 'picked_up'
+            || !empty($b['pickup_at'])
             || $verifiedCollected > 0.0;
 
         $paymentRef = trim((string)($b['payment_ref'] ?? ''));
@@ -2178,6 +2214,7 @@ class KpiService
         $newMonthOffsets = [];
         $monthEdited = [];
         $monthEditDeltas = [];
+        $healedNegativeCurMonth = 0.0;
         $priorMonthsOfflineRev = 0.0;
         $priorMonthsOfflineDelta = 0.0;
         $historicalArchiveRevenue = 0.0;
@@ -2202,13 +2239,18 @@ class KpiService
                     if ($hasMState) {
                         $prevWritten = round((float)($prevMState['last_written'][$f] ?? 0.0), 2);
                         if (abs($dbVal - $prevWritten) >= 0.01) {
-                            $monthEdited[$mKey][$f] = true;
-                            $monthEditDeltas[$mKey][$f] = round($dbVal - $prevWritten, 2);
-                            $mOff[$f] = round($dbVal - $calcM[$f], 2);
+                            // Never let a stale 0.00 ledger row create a negative offset against real paid bookings
+                            if ($dbVal <= 0.0 && $calcM[$f] > 0.0) {
+                                $mOff[$f] = 0.0;
+                            } else {
+                                $monthEdited[$mKey][$f] = true;
+                                $monthEditDeltas[$mKey][$f] = round($dbVal - $prevWritten, 2);
+                                $mOff[$f] = round($dbVal - $calcM[$f], 2);
+                            }
                         }
                     } elseif ($mKey < $currentMonthKey && $calcM[$f] <= 0.0 && $dbVal > 0.0) {
                         $mOff[$f] = $dbVal;
-                    } elseif (($dbVal - $calcM[$f]) >= 0.01) {
+                    } elseif (abs($dbVal - $calcM[$f]) >= 0.01 && $dbVal > 0.0) {
                         $mOff[$f] = round($dbVal - $calcM[$f], 2);
                     }
                 }
@@ -2217,13 +2259,32 @@ class KpiService
                     if ($hasMState) {
                         $prevWritten = (int)($prevMState['last_written'][$f] ?? 0);
                         if ($dbVal !== $prevWritten) {
-                            $monthEdited[$mKey][$f] = true;
-                            $monthEditDeltas[$mKey][$f] = $dbVal - $prevWritten;
-                            $mOff[$f] = $dbVal - $calcM[$f];
+                            if ($dbVal <= 0 && $calcM[$f] > 0) {
+                                $mOff[$f] = 0;
+                            } else {
+                                $monthEdited[$mKey][$f] = true;
+                                $monthEditDeltas[$mKey][$f] = $dbVal - $prevWritten;
+                                $mOff[$f] = $dbVal - $calcM[$f];
+                            }
                         }
                     } elseif ($dbVal > $calcM[$f]) {
                         $mOff[$f] = $dbVal - $calcM[$f];
                     }
+                }
+            }
+
+            // Only self-heal negative monthly offsets when the DB row itself is 0/missing (no explicit >0 DB override)
+            $dbMonthSalesVal = $er !== null ? round((float)($er['month_sales'] ?? 0.0), 2) : 0.0;
+            if ($dbMonthSalesVal <= 0.0 && round((float)($mOff['month_sales'] ?? 0.0), 2) < 0.0) {
+                if ($mKey === $currentMonthKey) {
+                    $healedNegativeCurMonth = round($healedNegativeCurMonth + abs((float)$mOff['month_sales']), 2);
+                }
+                $mOff['month_sales'] = 0.0;
+            }
+            foreach ($intMonthFields as $f) {
+                $dbIntVal = $er !== null ? (int)($er[$f] ?? 0) : 0;
+                if ($dbIntVal <= 0 && (int)($mOff[$f] ?? 0) < 0) {
+                    $mOff[$f] = 0;
                 }
             }
 
@@ -2289,14 +2350,23 @@ class KpiService
                 foreach ($floatHubFields as $f) {
                     $dbVal = round((float)($hr[$f] ?? 0.0), 2);
                     $calcVal = round((float)($hs[$f] ?? 0.0), 2);
+                    $isPeriodRoll = ($f === 'day_sales' && $dayRolled) || ($f === 'week_sales' && $weekRolled) || ($f === 'month_revenue' && $monthRolled);
                     if ($hasHState) {
                         $prevWritten = round((float)($prevHState['last_written'][$f] ?? 0.0), 2);
-                        if (abs($dbVal - $prevWritten) >= 0.01) {
-                            $hubEdited[$hId][$f] = true;
-                            $hubEditDeltas[$hId][$f] = round($dbVal - $prevWritten, 2);
-                            $hOff[$f] = round($dbVal - $calcVal, 2);
+                        // On rollovers ignore untouched/0 rows from the prior period, but allow explicit >0 edits
+                        if ($isPeriodRoll && ($dbVal <= 0.0 || abs($dbVal - $prevWritten) < 0.01)) {
+                            continue;
                         }
-                    } elseif (($dbVal - $calcVal) >= 0.01) {
+                        if (abs($dbVal - $prevWritten) >= 0.01) {
+                            if ($dbVal <= 0.0 && $calcVal > 0.0 && $f !== 'total_revenue') {
+                                $hOff[$f] = 0.0;
+                            } else {
+                                $hubEdited[$hId][$f] = true;
+                                $hubEditDeltas[$hId][$f] = round($dbVal - $prevWritten, 2);
+                                $hOff[$f] = round($dbVal - $calcVal, 2);
+                            }
+                        }
+                    } elseif (!$isPeriodRoll && abs($dbVal - $calcVal) >= 0.01 && $dbVal > 0.0) {
                         $hOff[$f] = round($dbVal - $calcVal, 2);
                     }
                 }
@@ -2306,13 +2376,31 @@ class KpiService
                     if ($hasHState) {
                         $prevWritten = (int)($prevHState['last_written'][$f] ?? 0);
                         if ($dbVal !== $prevWritten) {
-                            $hubEdited[$hId][$f] = true;
-                            $hubEditDeltas[$hId][$f] = $dbVal - $prevWritten;
-                            $hOff[$f] = $dbVal - $calcVal;
+                            if ($dbVal <= 0 && $calcVal > 0) {
+                                $hOff[$f] = 0;
+                            } else {
+                                $hubEdited[$hId][$f] = true;
+                                $hubEditDeltas[$hId][$f] = $dbVal - $prevWritten;
+                                $hOff[$f] = $dbVal - $calcVal;
+                            }
                         }
                     } elseif ($dbVal > $calcVal) {
                         $hOff[$f] = $dbVal - $calcVal;
                     }
+                }
+            }
+
+            // Only self-heal negative offsets when the DB row itself is 0/missing
+            foreach ($floatHubFields as $f) {
+                $curDbF = $hr !== null ? round((float)($hr[$f] ?? 0.0), 2) : 0.0;
+                if ($curDbF <= 0.0 && round((float)($hOff[$f] ?? 0.0), 2) < 0.0) {
+                    $hOff[$f] = 0.0;
+                }
+            }
+            foreach ($intHubFields as $f) {
+                $curDbI = $hr !== null ? (int)($hr[$f] ?? 0) : 0;
+                if ($curDbI <= 0 && (int)($hOff[$f] ?? 0) < 0) {
+                    $hOff[$f] = 0;
                 }
             }
 
@@ -2447,7 +2535,22 @@ class KpiService
             }
 
             if ($curLedgerTotalEdited && (empty($hubEdited[0]['total_revenue']) || $mTs > $hTs)) {
-                $newHubOffsets[0]['total_revenue'] = round((float)$newHubOffsets[0]['total_revenue'] + $curLedgerTotalDelta, 2);
+                $dbLedgerTot = round((float)($curEr['total_revenue'] ?? 0.0), 2);
+                $newHubOffsets[0]['total_revenue'] = $dbLedgerTot > 0.0
+                    ? round($dbLedgerTot - (float)$hubStats[0]['total_revenue'], 2)
+                    : max(0.0, round((float)$newHubOffsets[0]['total_revenue'] + $curLedgerTotalDelta, 2));
+            } elseif ($healedNegativeCurMonth > 0.0 && empty($hubEdited[0]['total_revenue']) && !$curLedgerTotalEdited) {
+                $newHubOffsets[0]['total_revenue'] = round((float)($newHubOffsets[0]['total_revenue'] ?? 0.0) + $healedNegativeCurMonth, 2);
+            }
+            $h0DbMonthRev = isset($existingHubRows[0]) ? round((float)($existingHubRows[0]['month_revenue'] ?? 0.0), 2) : 0.0;
+            $curDbMonthSales = $curEr !== null ? round((float)($curEr['month_sales'] ?? 0.0), 2) : 0.0;
+            if ($h0DbMonthRev <= 0.0 && $curDbMonthSales <= 0.0 && round((float)($newHubOffsets[0]['month_revenue'] ?? 0.0), 2) < 0.0) {
+                $newHubOffsets[0]['month_revenue'] = 0.0;
+            }
+            if ($curEr === null || $curDbMonthSales <= 0.0) {
+                if (isset($newMonthOffsets[$currentMonthKey]) && round((float)($newMonthOffsets[$currentMonthKey]['month_sales'] ?? 0.0), 2) < 0.0) {
+                    $newMonthOffsets[$currentMonthKey]['month_sales'] = 0.0;
+                }
             }
         }
 

@@ -9,7 +9,7 @@ import {
   checkAuth,
   getCurrentUser,
   isAdminUser,
-} from "./auth.js?v=20261125-v1";
+} from "./auth.js?v=20261207-v1";
 
 import "./nav-helper.js?v=20260930-v5";
 
@@ -26,6 +26,12 @@ import {
   isBookingOnRoadNow,
   isVehicleOnRoadNow,
 } from "./fleet-status.js?v=20261112-v4";
+import {
+  initialiseServiceRecords,
+  loadServiceRecords,
+  resetServiceForm,
+  populateServiceVehicleDropdowns,
+} from "./admin-service-records.js?v=20261201-v2";
 
 let activeAdminPassbookObjectUrl = "";
 
@@ -745,6 +751,11 @@ function initialiseAdmin() {
   initialiseFleetUpload();
   initialiseCouponManagement();
   initialiseAdminCalendar();
+  initialiseServiceRecords(
+    () => adminFleetVehicles,
+    () => currentUser || getCurrentUser(),
+    () => (typeof getSelectedHubId === "function" ? getSelectedHubId() : ""),
+  );
 }
 
 if (
@@ -783,6 +794,9 @@ function initialiseTabs() {
       if (targetId === "tab-coupons") {
         resetCouponForm();
         loadCoupons();
+      } else if (targetId === "tab-service-records") {
+        populateServiceVehicleDropdowns(adminFleetVehicles);
+        loadServiceRecords();
       } else if (targetId === "tab-payments") {
         loadPayments();
       } else if (targetId === "tab-hubs") {
@@ -1210,6 +1224,7 @@ async function loadAllAdminData() {
     loadCoupons(),
     loadKpiStats(),
     loadAdminHubs(),
+    loadServiceRecords(),
   ]);
 
   if (currentKpiStats) {
@@ -1430,6 +1445,7 @@ async function loadFleetManagement() {
       if (typeof populateAdminVehicleDropdowns === "function") {
         populateAdminVehicleDropdowns();
       }
+      populateServiceVehicleDropdowns(vehicles);
     }
 
     // Check localStorage for active fleet overrides
@@ -2463,6 +2479,9 @@ async function runAdminDatabaseExport(triggerBtn) {
       addSheet(exportData.users, "Users");
       addSheet(exportData.coupons, "Coupons");
       addSheet(exportData.verification, "KYC Verifications");
+      if (Array.isArray(exportData.service_records) && exportData.service_records.length > 0) {
+        addSheet(exportData.service_records, "Service Records");
+      }
       addSheet(exportData.financial_reconciliation, "Financial Reconciliation");
 
       window.XLSX.writeFile(wb, filename);
@@ -2767,7 +2786,7 @@ async function loadUsers() {
   }
 
   try {
-    const res = await api.get("/users");
+    const res = await api.get("/users", { _t: Date.now() });
     const rawU = Array.isArray(res.users) ? res.users : [];
     const seenU = new Set();
     usersData = [];
@@ -3029,54 +3048,68 @@ function renderUsersTable(users) {
           </td>
 
           <td style="padding:12px;">
-            <select
-              class="kr-clean-input role-select"
-              data-uid="${escapeHtml(user.id)}"
-              style="width:auto;min-width:130px;height:34px;font-size:12.5px;"
-            >
-
-              <option
-                value="customer"
-                ${user.role === "customer" ? "selected" : ""}
+            <div style="display:flex;align-items:center;gap:8px;">
+              <select
+                class="kr-clean-input role-select"
+                data-uid="${escapeHtml(user.id || user.uid || user.dbId || user.email || "")}"
+                data-prev-role="${escapeHtml(String(user.role || "customer").trim().toLowerCase())}"
+                style="width:auto;min-width:136px;height:34px;font-size:12.5px;"
               >
-                Customer
-              </option>
-              <option
-                value="host"
-                ${user.role === "host" ? "selected" : ""}
-              >
-                Host
-              </option>
 
-              <option
-                value="manager"
-                ${user.role === "manager" ? "selected" : ""}
-              >
-                Manager
-              </option>
+                <option
+                  value="customer"
+                  ${String(user.role || "").toLowerCase() === "customer" ? "selected" : ""}
+                >
+                  Customer
+                </option>
+                <option
+                  value="host"
+                  ${String(user.role || "").toLowerCase() === "host" ? "selected" : ""}
+                >
+                  Host
+                </option>
 
-              <option
-                value="executive"
-                ${user.role === "executive" ? "selected" : ""}
-              >
-                Executive
-              </option>
+                <option
+                  value="manager"
+                  ${String(user.role || "").toLowerCase() === "manager" ? "selected" : ""}
+                >
+                  Manager
+                </option>
 
-              <option
-                value="accountant"
-                ${user.role === "accountant" ? "selected" : ""}
-              >
-                Accountant
-              </option>
+                <option
+                  value="executive"
+                  ${String(user.role || "").toLowerCase() === "executive" ? "selected" : ""}
+                >
+                  Executive
+                </option>
 
-              <option
-                value="admin"
-                ${user.role === "admin" ? "selected" : ""}
-              >
-                Admin
-              </option>
+                <option
+                  value="accountant"
+                  ${String(user.role || "").toLowerCase() === "accountant" ? "selected" : ""}
+                >
+                  Accountant
+                </option>
 
-            </select>
+                <option
+                  value="admin"
+                  ${String(user.role || "").toLowerCase() === "admin" ? "selected" : ""}
+                >
+                  Admin
+                </option>
+
+                <option
+                  value="super_admin"
+                  ${String(user.role || "").toLowerCase() === "super_admin" ? "selected" : ""}
+                >
+                  Super Admin
+                </option>
+
+              </select>
+              <span
+                class="role-save-status"
+                style="font-size:11.5px;min-width:54px;color:rgba(255,255,255,0.65);"
+              ></span>
+            </div>
           </td>
 
           <td style="padding:12px;">
@@ -3214,27 +3247,91 @@ function renderUsersTable(users) {
   usersTableWrap.querySelectorAll(".role-select").forEach((select) => {
     select.addEventListener("change", async () => {
       const uid = select.dataset.uid;
-
-      const newRole = select.value;
-
-      const user = usersData.find((item) => item.id === uid);
-
+      const newRole = String(select.value || "customer").trim().toLowerCase();
+      const user = usersData.find(
+        (item) =>
+          String(item.id || item.uid || item.dbId || item.email || "") ===
+          String(uid),
+      );
       if (!user) return;
 
-      const oldRole = user.role;
+      const oldRole = String(select.dataset.prevRole || user.role || "customer")
+        .trim()
+        .toLowerCase();
+      const statusBadge = select.parentElement?.querySelector(".role-save-status");
 
       user.role = newRole;
+      select.disabled = true;
+      if (statusBadge) {
+        statusBadge.textContent = "Saving...";
+        statusBadge.style.color = "#4fd7ff";
+      }
 
       try {
-        await api.put(`/users/${uid}/role`, { role: newRole });
+        let res;
+        try {
+          res = await api.put(`/users/${encodeURIComponent(uid)}/role`, {
+            role: newRole,
+          });
+        } catch (putErr) {
+          const msg = String(putErr?.message || "").toLowerCase();
+          if (msg.includes("405") || msg.includes("method") || msg.includes("failed to fetch")) {
+            res = await api.post(`/users/${encodeURIComponent(uid)}/role`, {
+              role: newRole,
+            });
+          } else {
+            throw putErr;
+          }
+        }
+
+        const savedRole = String(res?.user?.role || newRole).trim().toLowerCase();
+        user.role = savedRole;
+        select.value = savedRole;
+        select.dataset.prevRole = savedRole;
+
+        if (
+          currentUser &&
+          (String(currentUser.uid || currentUser.id || "") === String(uid) ||
+            (currentUser.email &&
+              user.email &&
+              String(currentUser.email).trim().toLowerCase() ===
+                String(user.email).trim().toLowerCase()))
+        ) {
+          currentUser.role = savedRole;
+          try {
+            const rawStored = localStorage.getItem("Kruzly_user");
+            const parsedStored = rawStored ? JSON.parse(rawStored) : {};
+            localStorage.setItem(
+              "Kruzly_user",
+              JSON.stringify({ ...parsedStored, role: savedRole }),
+            );
+          } catch (_) {}
+        }
+
+        if (statusBadge) {
+          statusBadge.textContent = "Saved ✓";
+          statusBadge.style.color = "#06d6a0";
+          setTimeout(() => {
+            if (statusBadge.textContent === "Saved ✓") {
+              statusBadge.textContent = "";
+            }
+          }, 2500);
+        }
       } catch (error) {
         console.error("ROLE UPDATE ERROR:", error);
 
         user.role = oldRole;
-
         select.value = oldRole || "customer";
+        select.dataset.prevRole = oldRole || "customer";
+
+        if (statusBadge) {
+          statusBadge.textContent = "Failed";
+          statusBadge.style.color = "#ff5c77";
+        }
 
         alert("Could not update role.\n\n" + error.message);
+      } finally {
+        select.disabled = false;
       }
     });
   });
@@ -11012,6 +11109,7 @@ window.addEventListener("Kruzly:hubchange", async (event) => {
       loadBookings(),
       loadPayments(),
       loadFleetManagement(),
+      loadServiceRecords(),
     ]);
   } catch (error) {
     console.warn("Admin Hub refresh failed:", error);

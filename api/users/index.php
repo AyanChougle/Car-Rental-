@@ -10,6 +10,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/../middleware/auth.php';
 
 Auth::requireRole('admin', 'manager', 'executive');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
 
 function formatDocUrl(?string $val): ?string {
     if (!$val) return null;
@@ -188,8 +190,24 @@ try {
 }
 
 // ----------------------------------------------------------------
-// Deduplicate & merge disk data into DB rows
+// Deduplicate, merge effective staff roles, & merge disk data
 // ----------------------------------------------------------------
+$staffByUid = [];
+$staffByEmail = [];
+try {
+    $staffRows = Database::fetchAll("SELECT firebase_uid, email, role, hub_id FROM admin_users ORDER BY id ASC") ?: [];
+    foreach ($staffRows as $sr) {
+        $sUid = trim((string)($sr['firebase_uid'] ?? ''));
+        $sEmail = strtolower(trim((string)($sr['email'] ?? '')));
+        if ($sUid !== '' && !isset($staffByUid[$sUid])) {
+            $staffByUid[$sUid] = $sr;
+        }
+        if ($sEmail !== '' && !isset($staffByEmail[$sEmail])) {
+            $staffByEmail[$sEmail] = $sr;
+        }
+    }
+} catch (Throwable $_) {}
+
 $dedupedUsers = [];
 $seenUsers    = [];
 
@@ -199,6 +217,18 @@ foreach ($rows as $u) {
     $key   = $uid ?: ($email ?: (string)($u['id'] ?? ''));
     if (isset($seenUsers[$key])) continue;
     $seenUsers[$key] = true;
+
+    $staffMatch = ($uid !== '' && isset($staffByUid[$uid]))
+        ? $staffByUid[$uid]
+        : (($email !== '' && isset($staffByEmail[$email])) ? $staffByEmail[$email] : null);
+    if ($staffMatch && !empty($staffMatch['role'])) {
+        $u['role'] = strtolower(trim((string)$staffMatch['role']));
+        $u['hub_id'] = $staffMatch['hub_id'] ?? null;
+    } elseif (empty($u['role']) && Auth::isBootstrapSuperAdmin($email)) {
+        $u['role'] = 'super_admin';
+    } else {
+        $u['role'] = strtolower(trim((string)($u['role'] ?? 'customer'))) ?: 'customer';
+    }
 
     // Merge disk KYC URLs if available and DB entry is missing them
     $diskMatch = $diskUsersMap[$uid] ?? ($email ? ($diskUsersMap[$email] ?? null) : null);
@@ -322,6 +352,7 @@ foreach ($dedupedUsers as $u) {
         'phone'               => $u['phone'],
         'age'                 => $u['age'],
         'role'                => $u['role'],
+        'hubId'               => isset($u['hub_id']) ? (int)$u['hub_id'] : null,
         'status'              => $u['status'],
         'licenseStatus'       => $resolveStatus($vLic, null),
         'aadharStatus'        => $resolveStatus($vAdh, null),

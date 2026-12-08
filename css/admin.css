@@ -2506,5 +2506,282 @@ input::-webkit-calendar-picker-indicator:hover {
   letter-spacing: 0.2px;
 }
 
+/* =========================================================
+   ADMIN-ONLY SERVICE RECORDS & TAGGING PANEL
+   ========================================================= */
+.service-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.service-admin-lock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: rgba(255, 92, 108, 0.12);
+  border: 1px solid rgba(255, 92, 108, 0.35);
+  color: #ff7d8a;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.service-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.service-stat-pill {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--kr-border, rgba(255, 255, 255, 0.1));
+  border-radius: 14px;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.service-form-box {
+  background: var(--kr-surface-control, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--kr-border, rgba(255, 255, 255, 0.12));
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+  transition: border-color 180ms ease;
+}
+
+.service-mode-badge {
+  display: inline-block;
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: rgba(6, 214, 160, 0.15);
+  color: #06d6a0;
+  font-weight: 700;
+  border: 1px solid rgba(6, 214, 160, 0.3);
+}
+
+.service-quick-select-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.service-history-hint {
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: rgba(79, 215, 255, 0.1);
+  border: 1px solid rgba(79, 215, 255, 0.28);
+  color: #8be8ff;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.service-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .service-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .service-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.service-management-card .service-control {
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 14px !important;
+  box-sizing: border-box !important;
+  line-height: 42px !important;
+  display: block;
+}
+
+.service-management-card select.service-control,
+.service-management-card input[type="date"].service-control,
+.service-quick-select-row .coupon-field-select {
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 14px !important;
+  box-sizing: border-box !important;
+  line-height: normal !important;
+}
+
+.service-reg-input {
+  font-family: monospace !important;
+  letter-spacing: 0.06em !important;
+  color: #4fd7ff !important;
+}
+
+.service-reg-input::placeholder {
+  font-family: inherit !important;
+  letter-spacing: normal !important;
+  color: rgba(164, 173, 181, 0.6) !important;
+  text-transform: none !important;
+}
+
+.service-col-span-full {
+  grid-column: 1 / -1;
+}
+
+.service-textarea {
+  width: 100% !important;
+  min-height: 76px !important;
+  padding: 12px 14px !important;
+  box-sizing: border-box !important;
+  resize: vertical;
+  font-family: inherit !important;
+  line-height: 1.5 !important;
+}
+
+.service-invoice-upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+
+.service-invoice-dropzone {
+  flex: 1;
+  min-width: 260px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1.5px dashed rgba(79, 215, 255, 0.35);
+  background: rgba(79, 215, 255, 0.04);
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.service-invoice-dropzone:hover {
+  background: rgba(79, 215, 255, 0.09);
+  border-color: #4fd7ff;
+}
+
+.service-dropzone-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.service-dropzone-text strong {
+  color: #ffffff;
+  font-size: 13.5px;
+}
+
+.service-dropzone-text span {
+  color: var(--kr-text-muted, #8e9aa8);
+  font-size: 11.5px;
+}
+
+.service-invoice-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.service-invoice-thumb-box {
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0b1322;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.service-invoice-thumb-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.service-invoice-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 200px;
+  overflow: hidden;
+}
+
+.service-invoice-meta strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.service-filter-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.service-filter-controls {
+  display: grid;
+  grid-template-columns: minmax(210px, 1.4fr) repeat(4, minmax(135px, 1fr)) auto auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.service-filter-controls .kr-clean-input,
+.service-filter-controls .btn {
+  height: 38px !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 1100px) {
+  .service-filter-controls {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+.service-type-pill {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(79, 215, 255, 0.12);
+  color: #4fd7ff;
+  border: 1px solid rgba(79, 215, 255, 0.25);
+}
+
 
 

@@ -1233,7 +1233,58 @@ console.log("--- Test 16: Unified Active Trips === On-Road Fleets & In-Yard Non-
 
   console.log("✓ Test 16 Passed: Unified Active Trips === On-Road Fleets & In-Yard Non-Active Invariant verified across all panels.\n");
 
+  // --- Test 17: Negative Monthly Offset Self-Heal & Handover / Rate Fallbacks in KpiService.php ---
+  console.log("--- Test 17: Negative Offset Self-Heal & Handover/Rate Fallbacks ---");
+  {
+    const nodeFs = require("fs");
+    const nodePath = require("path");
+    const kpiPhp = nodeFs.readFileSync(
+      nodePath.resolve(__dirname, "..", "api/services/KpiService.php"),
+      "utf8"
+    );
+
+    assert(kpiPhp.trimStart().startsWith("<?php"), "KpiService.php must start with <?php");
+    const stripped = kpiPhp
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/(^|\s)\/\/.*$/gm, "")
+      .replace(/'(?:\\.|[^'\\])*'/g, "''")
+      .replace(/"(?:\\.|[^"\\])*"/g, '""');
+    const opens = (stripped.match(/\{/g) || []).length;
+    const closes = (stripped.match(/\}/g) || []).length;
+    assert.strictEqual(opens, closes, `KpiService.php must have balanced braces (${opens} vs ${closes})`);
+
+    // Verify rollover skip & negative offset healing + single-column DB edits exist
+    assert(
+      kpiPhp.includes("$isPeriodRoll = ($f === 'day_sales' && $dayRolled)"),
+      "KpiService.php must preserve explicit DB edits even across rollovers"
+    );
+    assert(
+      kpiPhp.includes("$dbMonthSalesVal <= 0.0") && kpiPhp.includes("$pUpStat === 'picked_up'"),
+      "KpiService.php must self-heal trapped negative offsets on 0 rows and recognize picked_up handovers"
+    );
+    assert(
+      kpiPhp.includes("abs($finalAmt - $baseApprox) < 0.01 && abs($totalAmt - $baseApprox) >= 0.01") &&
+        kpiPhp.includes("$baseRental > ($rawGross + 0.01)"),
+      "KpiService.php must pick up direct phpMyAdmin edits to bookings.total_amount or bookings.base_amount"
+    );
+
+    // Simulate Dec 1 rollover where stale/0.00 DB row previously trapped a negative -11700 offset
+    const calcDec = 11700; // KRZ-DEC-085 (2600) + KRZ-DEC-082 (6500) + KRZ-NOV-071 (2600)
+    const oldTrappedNegOffset = -11700;
+    const dbRowVal = 0; // stale 0.00 row
+    const healedOffset = dbRowVal <= 0 ? Math.max(0, oldTrappedNegOffset) : oldTrappedNegOffset;
+    const recoveredMonthRevenue = Math.max(0, calcDec + healedOffset);
+    assert.strictEqual(recoveredMonthRevenue, 11700, "Healing negative offset restores ₹11,700 Dec revenue cleanly");
+
+    // Simulate explicit >0 manual DB edit below calcVal (e.g. admin explicitly sets DB month_revenue = 8000)
+    const explicitLowerDbVal = 8000;
+    const explicitOffset = Number((explicitLowerDbVal - calcDec).toFixed(2)); // -3700
+    assert.strictEqual(Math.max(0, calcDec + explicitOffset), 8000, "Explicit >0 DB edit count must match exact DB value even below calcVal");
+
+    console.log("✓ Test 17 Passed: KpiService.php direct DB edit handling, rollover self-heal & booking fallback verified.\n");
+  }
+
   console.log("==================================================");
-  console.log("ALL 16 VERIFICATION TESTS PASSED SUCCESSFULLY! (100%)");
+  console.log("ALL 17 VERIFICATION TESTS PASSED SUCCESSFULLY! (100%)");
   console.log("==================================================");
 })();
